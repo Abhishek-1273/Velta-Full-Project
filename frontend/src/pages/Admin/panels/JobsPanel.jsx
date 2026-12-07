@@ -1,4 +1,4 @@
-import { BsSearch } from 'react-icons/bs'
+import { BsArrowLeft, BsChevronRight, BsFolder2, BsSearch } from 'react-icons/bs'
 import CustomSelect from '../../../components/CustomSelect/CustomSelect.jsx'
 import { getDeptTheme } from '../adminConfig.js'
 import styles from '../Admin.module.css'
@@ -24,6 +24,8 @@ export default function JobsPanel({
   setSelectedJob,
   handleToggleJobActive,
 }) {
+  const showRoleList = jobDeptFilter !== 'all' || jobStatusFilter !== 'all' || jobSearch.trim().length > 0
+
   return (
     <>
       <div className={styles.toolbar}>
@@ -43,18 +45,20 @@ export default function JobsPanel({
             </button>
           ))}
 
-          <CustomSelect
-            compact
-            aria-label="Filter jobs by department"
-            name="jobDeptFilter"
-            value={jobDeptFilter === 'all' ? '' : jobDeptFilter}
-            onChange={(e) => setJobDeptFilter(e.target.value || 'all')}
-            placeholder="All Departments"
-            options={allDepartmentNames}
-          />
+          <div className={styles.deptSelectSlot}>
+            <CustomSelect
+              compact
+              aria-label="Filter jobs by department"
+              name="jobDeptFilter"
+              value={jobDeptFilter === 'all' ? '' : jobDeptFilter}
+              onChange={(e) => setJobDeptFilter(e.target.value || 'all')}
+              placeholder="All Departments"
+              options={allDepartmentNames}
+            />
+          </div>
         </div>
 
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', alignItems: 'center', flex: 1, justifyContent: 'flex-end' }}>
+        <div className={styles.jobsToolbarRight}>
           <div className={styles.searchWrap}>
             <BsSearch className={styles.searchIcon} size={12} />
             <input
@@ -93,8 +97,58 @@ export default function JobsPanel({
             + Post First Role
           </button>
         </div>
+      ) : !showRoleList ? (
+        <div className={styles.deptFolderGrid}>
+          {groupedJobs.map(({ category, items }) => {
+            const theme = getDeptTheme(category)
+            const liveCount = items.filter((j) => j.isActive).length
+            const pausedCount = items.length - liveCount
+            return (
+              <button
+                key={category}
+                type="button"
+                onClick={() => setJobDeptFilter(category)}
+                className={styles.deptFolderCard}
+                style={{
+                  '--dept-accent': theme.accent,
+                  '--dept-soft': theme.soft,
+                }}
+              >
+                <div className={styles.deptFolderLeft}>
+                  <span className={styles.deptFolderIcon} aria-hidden="true">
+                    <BsFolder2 size={17} />
+                  </span>
+                  <div className={styles.deptFolderText}>
+                    <h2 className={styles.deptFolderName}>{category}</h2>
+                    <span className={styles.deptFolderMeta}>
+                      {items.length} role{items.length === 1 ? '' : 's'} · {liveCount} live
+                      {pausedCount > 0 ? ` · ${pausedCount} paused` : ''}
+                    </span>
+                  </div>
+                </div>
+                <BsChevronRight size={15} className={styles.deptFolderArrow} aria-hidden="true" />
+              </button>
+            )
+          })}
+        </div>
       ) : (
         <div className={styles.deptGroupList}>
+          {jobDeptFilter !== 'all' && (
+            <div className={styles.deptBackBar}>
+              <button
+                type="button"
+                onClick={() => setJobDeptFilter('all')}
+                className={styles.deptBackBtn}
+              >
+                <BsArrowLeft size={13} aria-hidden="true" />
+                <span>All Departments</span>
+              </button>
+              <span className={styles.deptBackCount}>
+                {filteredJobs.length} role{filteredJobs.length === 1 ? '' : 's'}
+              </span>
+            </div>
+          )}
+
           {groupedJobs.map(({ category, items }) => {
             const theme = getDeptTheme(category)
             return (
@@ -132,6 +186,9 @@ export default function JobsPanel({
                         <div className={`${styles.profileBanner} ${styles.profileBannerJob}`}>
                           <img src={deptImg} alt="" className={styles.profileBannerImg} loading="lazy" />
                           <div className={styles.profileBannerScrim} aria-hidden="true" />
+                          {!job.isActive && (
+                            <span className={styles.jobPausedPill}>Paused</span>
+                          )}
                         </div>
 
                         <div className={`${styles.profileBody} ${styles.profileBodyJob}`}>
@@ -161,7 +218,10 @@ export default function JobsPanel({
                           <div className={`${styles.profileStatsBox} ${styles.profileStatsBox2}`}>
                             <div className={styles.profileStatItem}>
                               <span className={styles.profileStatLabel}>Salary</span>
-                              <span className={styles.profileStatVal} style={{ color: 'var(--dept-accent)' }}>
+                              <span
+                                className={styles.profileStatVal}
+                                style={job.isActive ? { color: 'var(--dept-accent)' } : undefined}
+                              >
                                 {job.compensation}
                               </span>
                             </div>

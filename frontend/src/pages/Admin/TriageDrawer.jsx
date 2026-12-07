@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
+import { m as motion, useReducedMotion } from 'framer-motion'
 import {
   BsBoxArrowUpRight,
   BsCheck2,
@@ -119,29 +119,26 @@ export default function TriageDrawer({
     }
   }
 
+  if (!item) return null
+
   return (
-    <AnimatePresence>
-      {item && (
-        <motion.div
-          className={styles.modalBackdrop}
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          role="dialog"
-          aria-modal="true"
-          aria-label={isApp ? 'Applicant Details' : 'Lead Details'}
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onClose()
-          }}
-        >
-          <motion.div
-            className={styles.detailModalPanel}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-          >
+    <div className={styles.modalBackdrop}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close details dialog"
+        className={styles.modalScrimBtn}
+        onClick={onClose}
+      />
+      <motion.div
+        className={styles.detailModalPanel}
+        role="dialog"
+        aria-modal="true"
+        aria-label={isApp ? 'Applicant Details' : 'Lead Details'}
+        initial={reduceMotion ? false : { y: 12 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      >
             <div className={styles.modalProfileBanner}>
               <button
                 type="button"
@@ -423,8 +420,6 @@ export default function TriageDrawer({
           </button>
         </div>
       </motion.div>
-    </motion.div>
-      )}
-    </AnimatePresence>
+    </div>
   )
 }

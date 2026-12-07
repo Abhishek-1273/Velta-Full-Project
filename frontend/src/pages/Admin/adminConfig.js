@@ -1,11 +1,11 @@
 import { BsBriefcase, BsChatSquareText, BsGrid, BsPeople, BsShieldCheck } from 'react-icons/bs'
 
 export const TABS = [
-  { id: 'overview', label: 'Overview', icon: BsGrid },
-  { id: 'jobs', label: 'Jobs & Roles', icon: BsBriefcase },
-  { id: 'applications', label: 'Applications', icon: BsPeople },
-  { id: 'contacts', label: 'Contact Leads', icon: BsChatSquareText },
-  { id: 'security', label: 'Security', icon: BsShieldCheck },
+  { id: 'overview', label: 'Overview', shortLabel: 'Overview', icon: BsGrid },
+  { id: 'jobs', label: 'Jobs & Roles', shortLabel: 'Jobs', icon: BsBriefcase },
+  { id: 'applications', label: 'Applications', shortLabel: 'Apps', icon: BsPeople },
+  { id: 'contacts', label: 'Contact Leads', shortLabel: 'Leads', icon: BsChatSquareText },
+  { id: 'security', label: 'Security', shortLabel: 'Security', icon: BsShieldCheck },
 ]
 
 export const EXPERIENCE_LEVELS = ['Fresher', '0-1 Yr', '1-3 Yrs', '3+ Yrs']

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AnimatePresence, m as motion, useReducedMotion } from 'framer-motion'
-import { BsPlusLg, BsTrash, BsX } from 'react-icons/bs'
+import { m as motion, useReducedMotion } from 'framer-motion'
+import { BsChevronDown, BsChevronRight, BsPlusLg, BsTrash, BsX } from 'react-icons/bs'
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx'
 import styles from './Admin.module.css'
 
@@ -59,6 +59,31 @@ const EMPTY_JOB = {
   isActive: true,
 }
 
+function buildInitialForm(job, departmentsCatalog = []) {
+  if (!job) {
+    return {
+      ...EMPTY_JOB,
+      category: departmentsCatalog[0]?.category || 'Web Development',
+    }
+  }
+  const parsedSalary = parseSalaryString(job.compensation || '')
+  return {
+    title: job.title || '',
+    category: job.category || departmentsCatalog[0]?.category || 'Web Development',
+    workMode: WORK_MODES.includes(job.workMode) ? job.workMode : 'Remote',
+    employmentType: EMPLOYMENT_TYPES.includes(job.employmentType)
+      ? job.employmentType
+      : 'Paid · Full-Time',
+    minSalaryK: parsedSalary.minSalaryK,
+    maxSalaryK: parsedSalary.maxSalaryK,
+    hasIncentives: parsedSalary.hasIncentives,
+    summary: job.summary || '',
+    responsibilities: job.responsibilities?.length ? [...job.responsibilities] : [''],
+    suggestedSkills: job.suggestedSkills?.length ? [...job.suggestedSkills] : [],
+    isActive: job.isActive !== false,
+  }
+}
+
 export default function JobEditorModal({
   isOpen,
   job,
@@ -66,37 +91,17 @@ export default function JobEditorModal({
   onClose,
   onSave,
 }) {
-  const [form, setForm] = useState(EMPTY_JOB)
+  const [form, setForm] = useState(() => buildInitialForm(job, departmentsCatalog))
   const [skillDraft, setSkillDraft] = useState('')
+  const [showDetails, setShowDetails] = useState(() => !job)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const reduceMotion = useReducedMotion()
 
   useEffect(() => {
     if (!isOpen) return
-    if (job) {
-      const parsedSalary = parseSalaryString(job.compensation || '')
-      setForm({
-        title: job.title || '',
-        category: job.category || departmentsCatalog[0]?.category || 'Web Development',
-        workMode: WORK_MODES.includes(job.workMode) ? job.workMode : 'Remote',
-        employmentType: EMPLOYMENT_TYPES.includes(job.employmentType)
-          ? job.employmentType
-          : 'Paid · Full-Time',
-        minSalaryK: parsedSalary.minSalaryK,
-        maxSalaryK: parsedSalary.maxSalaryK,
-        hasIncentives: parsedSalary.hasIncentives,
-        summary: job.summary || '',
-        responsibilities: job.responsibilities?.length ? [...job.responsibilities] : [''],
-        suggestedSkills: job.suggestedSkills?.length ? [...job.suggestedSkills] : [],
-        isActive: job.isActive !== false,
-      })
-    } else {
-      setForm({
-        ...EMPTY_JOB,
-        category: departmentsCatalog[0]?.category || 'Web Development',
-      })
-    }
+    setForm(buildInitialForm(job, departmentsCatalog))
+    setShowDetails(!job)
     setSkillDraft('')
     setError('')
   }, [isOpen, job, departmentsCatalog])
@@ -186,6 +191,7 @@ export default function JobEditorModal({
       return setError('Role summary must be 15–260 characters.')
     }
     if (!cleanBullets.length) {
+      setShowDetails(true)
       return setError('Add at least 1 "What They\'ll Own" bullet point.')
     }
 
@@ -212,29 +218,26 @@ export default function JobEditorModal({
     }
   }
 
+  if (!isOpen) return null
+
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className={styles.modalBackdrop}
-          initial={reduceMotion ? false : { opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={reduceMotion ? undefined : { opacity: 0 }}
-          transition={{ duration: 0.16 }}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="job-editor-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) onClose()
-          }}
-        >
-          <motion.div
-            className={styles.modalPanel}
-            initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97, y: 8 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-          >
+    <div className={styles.modalBackdrop}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Close role editor"
+        className={styles.modalScrimBtn}
+        onClick={onClose}
+      />
+      <motion.div
+        className={styles.modalPanel}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="job-editor-title"
+        initial={reduceMotion ? false : { y: 12 }}
+        animate={{ y: 0 }}
+        transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+      >
         <div className={styles.drawerHead}>
           <div>
             <span className={styles.brandSub}>{job ? 'EDIT OPENING' : 'NEW OPENING'}</span>
@@ -248,14 +251,14 @@ export default function JobEditorModal({
         </div>
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', flex: 1 }}>
-          <div className={styles.drawerBody}>
+          <div className={`${styles.drawerBody} ${styles.compactDrawerBody}`}>
             {error && (
               <div className={styles.errorBox} role="alert">
                 {error}
               </div>
             )}
 
-            {/* Title & Locked Department */}
+            {/* Title & Compact Department */}
             <div className={styles.formGrid2}>
               <div className={styles.fieldGroup}>
                 <label htmlFor="job-title" className={styles.fieldLabel}>Role Title *</label>
@@ -274,6 +277,7 @@ export default function JobEditorModal({
               <div className={styles.fieldGroup}>
                 <label htmlFor="job-category" className={styles.fieldLabel}>Department *</label>
                 <CustomSelect
+                  compact
                   id="job-category"
                   name="category"
                   value={form.category}
@@ -285,17 +289,17 @@ export default function JobEditorModal({
               </div>
             </div>
 
-            {/* Structured Monthly Salary */}
+            {/* Monthly Salary + Mode & Type 2-Col Compact Controls */}
             <div className={styles.fieldGroup}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                <span className={styles.fieldLabel}>Monthly Salary (₹k / mo) *</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+                <span className={styles.fieldLabel}>Salary (₹k / mo) *</span>
                 {formattedSalary && (
-                  <span className={`${styles.metaPill} ${styles.metaPillGold}`}>
-                    Preview: {formattedSalary}
+                  <span style={{ fontSize: '11px', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--accent)' }}>
+                    {formattedSalary}
                   </span>
                 )}
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '10px', alignItems: 'center' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: '8px', alignItems: 'center' }}>
                 <input
                   aria-label="Minimum monthly salary in thousands"
                   type="number"
@@ -303,7 +307,7 @@ export default function JobEditorModal({
                   max={999}
                   value={form.minSalaryK}
                   onChange={(e) => setForm((p) => ({ ...p, minSalaryK: e.target.value }))}
-                  placeholder="Min (e.g. 25)"
+                  placeholder="Min"
                   className={styles.inputField}
                   required
                 />
@@ -314,179 +318,180 @@ export default function JobEditorModal({
                   max={999}
                   value={form.maxSalaryK}
                   onChange={(e) => setForm((p) => ({ ...p, maxSalaryK: e.target.value }))}
-                  placeholder="Max optional (e.g. 65)"
+                  placeholder="Max"
                   className={styles.inputField}
                 />
                 <button
                   type="button"
                   onClick={() => setForm((p) => ({ ...p, hasIncentives: !p.hasIncentives }))}
                   className={`${styles.chipBtn} ${form.hasIncentives ? styles.chipBtnActive : ''}`}
+                  style={{ border: '1px solid var(--border)' }}
                 >
-                  + Incentives
+                  + Inc
                 </button>
               </div>
             </div>
 
-            {/* Work Mode & Employment Type Pills */}
-            <div className={styles.formGrid2}>
+            <div className={styles.formGrid2Compact}>
               <div className={styles.fieldGroup}>
-                <span className={styles.fieldLabel}>Work Mode</span>
-                <div className={styles.deptQuickGrid}>
-                  {WORK_MODES.map((wm) => (
-                    <button
-                      key={wm}
-                      type="button"
-                      onClick={() => setForm((p) => ({ ...p, workMode: wm }))}
-                      className={`${styles.chipBtn} ${form.workMode === wm ? styles.chipBtnActive : ''}`}
-                    >
-                      {wm}
-                    </button>
-                  ))}
-                </div>
+                <label htmlFor="job-mode" className={styles.fieldLabel}>Work Mode</label>
+                <CustomSelect
+                  compact
+                  id="job-mode"
+                  name="workMode"
+                  value={form.workMode}
+                  onChange={(e) => setForm((p) => ({ ...p, workMode: e.target.value || p.workMode }))}
+                  options={WORK_MODES}
+                />
               </div>
 
               <div className={styles.fieldGroup}>
-                <span className={styles.fieldLabel}>Employment Type</span>
-                <div className={styles.deptQuickGrid}>
-                  {EMPLOYMENT_TYPES.map((et) => (
-                    <button
-                      key={et}
-                      type="button"
-                      onClick={() => setForm((p) => ({ ...p, employmentType: et }))}
-                      className={`${styles.chipBtn} ${form.employmentType === et ? styles.chipBtnActive : ''}`}
-                    >
-                      {et}
-                    </button>
-                  ))}
-                </div>
+                <label htmlFor="job-type" className={styles.fieldLabel}>Type</label>
+                <CustomSelect
+                  compact
+                  id="job-type"
+                  name="employmentType"
+                  value={form.employmentType}
+                  onChange={(e) => setForm((p) => ({ ...p, employmentType: e.target.value || p.employmentType }))}
+                  options={EMPLOYMENT_TYPES}
+                />
               </div>
             </div>
 
-            {/* Summary with live counter */}
+            {/* Summary */}
             <div className={styles.fieldGroup}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <label htmlFor="job-summary" className={styles.fieldLabel}>Role Summary (15–260 chars) *</label>
-                <span style={{ fontSize: '11px', color: 'var(--text2)', fontFamily: 'var(--font-mono)' }}>
+                <label htmlFor="job-summary" className={styles.fieldLabel}>Summary *</label>
+                <span style={{ fontSize: '10.5px', color: 'var(--text2)', fontFamily: 'var(--font-mono)' }}>
                   {form.summary.length}/260
                 </span>
               </div>
               <textarea
                 id="job-summary"
-                rows={2}
+                rows={3}
                 value={form.summary}
                 onChange={(e) => setForm((p) => ({ ...p, summary: e.target.value }))}
-                placeholder="1–2 crisp lines describing ownership and impact."
+                placeholder="1–2 crisp lines describing role ownership."
                 className={styles.textareaField}
                 maxLength={260}
                 required
               />
             </div>
 
-            {/* Responsibilities (min 1, max 6, max 150 chars each) */}
-            <div className={styles.fieldGroup}>
-              <span className={styles.fieldLabel}>What They&apos;ll Own (1–6 crisp bullet points, max 150 chars each) *</span>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {form.responsibilities.map((item, idx) => (
-                  <div key={idx} className={styles.listEditorRow}>
+            {/* Expandable Details (Responsibilities & Skills) */}
+            <button
+              type="button"
+              onClick={() => setShowDetails((v) => !v)}
+              aria-expanded={showDetails}
+              className={styles.editorAccordionBtn}
+            >
+              <span>
+                Responsibilities ({form.responsibilities.filter((r) => r.trim()).length}) &amp; Skills ({form.suggestedSkills.length})
+              </span>
+              {showDetails ? <BsChevronDown size={13} /> : <BsChevronRight size={13} />}
+            </button>
+
+            {showDetails && (
+              <div className={styles.editorAccordionBody}>
+                <div className={styles.fieldGroup}>
+                  <span className={styles.fieldLabel}>What They&apos;ll Own (1–6 bullets) *</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '7px' }}>
+                    {form.responsibilities.map((item, idx) => (
+                      <div key={idx} className={styles.listEditorRow}>
+                        <input
+                          type="text"
+                          value={item}
+                          onChange={(e) => updateResponsibility(idx, e.target.value)}
+                          placeholder={`Bullet #${idx + 1}`}
+                          maxLength={150}
+                          className={styles.inputField}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeResponsibility(idx)}
+                          className={styles.iconBtn}
+                          aria-label="Remove responsibility"
+                        >
+                          <BsTrash size={13} />
+                        </button>
+                      </div>
+                    ))}
+                    {form.responsibilities.length < 6 && (
+                      <button type="button" onClick={addResponsibility} className={styles.secondaryBtn} style={{ alignSelf: 'flex-start', padding: '6px 11px', fontSize: '12px' }}>
+                        <BsPlusLg size={11} />
+                        <span>Add Bullet</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div className={styles.fieldGroup}>
+                  <label htmlFor="job-skills" className={styles.fieldLabel}>Suggested Skills</label>
+                  <div className={styles.listEditorRow}>
                     <input
+                      id="job-skills"
                       type="text"
-                      value={item}
-                      onChange={(e) => updateResponsibility(idx, e.target.value)}
-                      placeholder={`Bullet #${idx + 1} (e.g. Build clean React dashboards)`}
-                      maxLength={150}
+                      value={skillDraft}
+                      onChange={(e) => setSkillDraft(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ',') {
+                          e.preventDefault()
+                          addSkill(skillDraft)
+                        }
+                      }}
+                      placeholder="Add skill & press Enter"
                       className={styles.inputField}
                     />
-                    <button
-                      type="button"
-                      onClick={() => removeResponsibility(idx)}
-                      className={styles.iconBtn}
-                      aria-label="Remove responsibility"
-                    >
-                      <BsTrash size={13} />
+                    <button type="button" onClick={() => addSkill(skillDraft)} className={styles.secondaryBtn} style={{ padding: '7px 12px', fontSize: '12px' }}>
+                      Add
                     </button>
                   </div>
-                ))}
-                {form.responsibilities.length < 6 && (
-                  <button type="button" onClick={addResponsibility} className={styles.secondaryBtn} style={{ alignSelf: 'flex-start' }}>
-                    <BsPlusLg size={12} />
-                    <span>Add Bullet Point</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Skills */}
-            <div className={styles.fieldGroup}>
-              <label htmlFor="job-skills" className={styles.fieldLabel}>Suggested Skills (chips shown to applicants)</label>
-              <div className={styles.listEditorRow}>
-                <input
-                  id="job-skills"
-                  type="text"
-                  value={skillDraft}
-                  onChange={(e) => setSkillDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ',') {
-                      e.preventDefault()
-                      addSkill(skillDraft)
-                    }
-                  }}
-                  placeholder="Type a skill and press Enter"
-                  className={styles.inputField}
-                />
-                <button type="button" onClick={() => addSkill(skillDraft)} className={styles.secondaryBtn}>
-                  Add
-                </button>
-              </div>
-              {form.suggestedSkills.length > 0 && (
-                <div className={styles.deptQuickGrid} style={{ marginTop: '6px' }}>
-                  {form.suggestedSkills.map((sk) => (
-                    <button
-                      key={sk}
-                      type="button"
-                      onClick={() => removeSkill(sk)}
-                      className={`${styles.chipBtn} ${styles.chipBtnActive}`}
-                      title="Click to remove"
-                    >
-                      <span>{sk}</span>
-                      <BsX size={14} />
-                    </button>
-                  ))}
+                  {form.suggestedSkills.length > 0 && (
+                    <div className={styles.deptQuickGrid} style={{ marginTop: '4px' }}>
+                      {form.suggestedSkills.map((sk) => (
+                        <button
+                          key={sk}
+                          type="button"
+                          onClick={() => removeSkill(sk)}
+                          className={`${styles.chipBtn} ${styles.chipBtnActive}`}
+                          title="Click to remove"
+                        >
+                          <span>{sk}</span>
+                          <BsX size={14} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
+              </div>
+            )}
+          </div>
 
-            {/* Visibility Switch (Artwork auto-uses Department) */}
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', paddingTop: '4px' }}>
-              <span style={{ fontSize: '12px', color: 'var(--text2)' }}>
-                Department image automatically used on /careers.
+          <div className={styles.drawerFoot} style={{ justifyContent: 'space-between' }}>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={form.isActive}
+              onClick={() => setForm((p) => ({ ...p, isActive: !p.isActive }))}
+              className={`${styles.switchBtn} ${form.isActive ? styles.switchBtnActive : ''}`}
+            >
+              <span className={styles.switchTrack} aria-hidden="true">
+                <span className={styles.switchThumb} />
               </span>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={form.isActive}
-                onClick={() => setForm((p) => ({ ...p, isActive: !p.isActive }))}
-                className={`${styles.switchBtn} ${form.isActive ? styles.switchBtnActive : ''}`}
-              >
-                <span className={styles.switchTrack} aria-hidden="true">
-                  <span className={styles.switchThumb} />
-                </span>
-                <span>{form.isActive ? 'Live on /careers' : 'Paused (Hidden)'}</span>
+              <span>{form.isActive ? 'Live' : 'Paused'}</span>
+            </button>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <button type="button" onClick={onClose} className={styles.secondaryBtn}>
+                Cancel
+              </button>
+              <button type="submit" disabled={saving} className={styles.goldBtn}>
+                {saving ? 'Saving...' : job ? 'Save Changes' : 'Publish Role'}
               </button>
             </div>
           </div>
-
-          <div className={styles.drawerFoot}>
-            <button type="button" onClick={onClose} className={styles.secondaryBtn}>
-              Cancel
-            </button>
-            <button type="submit" disabled={saving} className={styles.goldBtn}>
-              {saving ? 'Saving...' : job ? 'Save Changes' : 'Publish Role'}
-            </button>
-          </div>
         </form>
       </motion.div>
-    </motion.div>
-      )}
-    </AnimatePresence>
+    </div>
   )
 }

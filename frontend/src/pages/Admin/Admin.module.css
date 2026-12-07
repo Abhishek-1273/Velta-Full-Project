@@ -419,8 +419,7 @@
 }
 
 .mobileBrandBar,
-.mobileNavStrip,
-.mobileTabBadge {
+.mobileBottomNav {
   display: none;
 }
 
@@ -717,6 +716,20 @@
   gap: 5px;
 }
 
+.jobsToolbarRight {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.deptSelectSlot {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
 .chipBtn {
   display: inline-flex;
   align-items: center;
@@ -805,7 +818,46 @@
 }
 
 .jobCardPaused {
-  opacity: 0.72;
+  opacity: 0.46;
+  filter: grayscale(0.95);
+  background: var(--bg2);
+}
+
+:global([data-theme="dark"]) .jobCardPaused {
+  background: #0c0e14;
+}
+
+.jobCardPaused .profileBannerImg {
+  filter: grayscale(1) brightness(0.76);
+}
+
+.jobCardPaused .jobDeptBadge {
+  background: rgba(100, 116, 139, 0.14);
+  color: var(--text3);
+}
+
+.jobCardPaused .profileName,
+.jobCardPaused .profileStatVal,
+.jobCardPaused .profileActionText,
+.jobCardPaused .profileFoot {
+  color: var(--text3);
+}
+
+.jobPausedPill {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 3;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .jobDeptBadge {
@@ -1273,7 +1325,19 @@
   overscroll-behavior: contain;
 }
 
+.modalScrimBtn {
+  position: absolute;
+  inset: 0;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: default;
+  z-index: 0;
+}
+
 .modalPanel {
+  position: relative;
+  z-index: 1;
   width: min(680px, 100%);
   max-height: 92vh;
   background: var(--surface);
@@ -1287,6 +1351,8 @@
 }
 
 .detailModalPanel {
+  position: relative;
+  z-index: 1;
   width: min(700px, 100%);
   max-height: 92vh;
   background: var(--surface);
@@ -1746,6 +1812,47 @@
   gap: 12px;
 }
 
+.formGrid2Compact {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.compactDrawerBody {
+  gap: 12px;
+  padding: 14px 18px;
+}
+
+.editorAccordionBtn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editorAccordionBtn:hover {
+  border-color: var(--border-accent);
+}
+
+.editorAccordionBody {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+}
+
 .deptQuickGrid {
   display: flex;
   flex-wrap: wrap;
@@ -1782,6 +1889,190 @@
   align-items: center;
   gap: 10px;
   color: var(--text2);
+}
+
+/* ── Department Folders & Clean Role Rows ── */
+.deptFolderGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+}
+
+.deptFolderCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 15px 16px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+  transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+}
+
+.deptFolderCard:hover {
+  border-color: var(--dept-accent, var(--accent));
+  background: var(--surface2);
+  transform: translateY(-1px);
+}
+
+.deptFolderLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.deptFolderIcon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--dept-soft, rgba(var(--accent-rgb), 0.1));
+  color: var(--dept-accent, var(--accent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.deptFolderText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.deptFolderName {
+  font-family: var(--font-head);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.deptFolderMeta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text2);
+}
+
+.deptFolderArrow {
+  color: var(--text3);
+  flex-shrink: 0;
+}
+
+.deptBackBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.deptBackBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.deptBackBtn:hover {
+  border-color: var(--border-accent);
+}
+
+.deptBackCount {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text2);
+}
+
+.jobCleanList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.jobCleanRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--dept-accent, var(--accent));
+  background: var(--surface);
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.jobCleanRow:hover {
+  border-color: var(--dept-accent, var(--accent));
+  background: var(--surface2);
+}
+
+.jobCleanMainBtn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.jobCleanTitle {
+  font-family: var(--font-head);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.jobCleanMeta {
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.35;
+}
+
+.jobCleanSalary {
+  color: var(--dept-accent, var(--accent));
+  font-weight: 700;
+}
+
+.jobCleanActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.jobCleanChevronBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  color: var(--text2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
 }
 
 @media (max-width: 960px) {
@@ -1822,96 +2113,64 @@
   }
 
   .mobileBrandBar .brandSub {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
     font-size: 9px;
     letter-spacing: 0.12em;
+  }
+
+  .mobileLiveDot {
+    width: 5.5px;
+    height: 5.5px;
+    border-radius: 50%;
+    background: #22c55e;
+    flex-shrink: 0;
   }
 
   .mobileBrandActions {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     flex-shrink: 0;
   }
 
   .mobileSiteLink {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 6px 10px;
+    gap: 4px;
+    padding: 6px 9px;
     border-radius: 9px;
     border: 1px solid var(--border);
     background: var(--surface2);
     color: var(--text2);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
   }
 
   .mobileBrandActions .iconBtn {
-    padding: 7px 9px;
+    padding: 7px 8px;
   }
 
-  .mobileNavStrip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 8px 16px;
-    border-bottom: 1px solid var(--border);
-    background: var(--surface);
-  }
-
-  .mobileNavStrip::-webkit-scrollbar {
+  .cmdTriggerBtn {
     display: none;
-  }
-
-  .mobileNavStrip .chipBtn {
-    padding: 6px 12px;
-    font-size: 12px;
-    border-color: var(--border);
-    background: var(--bg2);
-  }
-
-  .mobileNavStrip .chipBtnActive {
-    background: rgba(var(--accent-rgb), 0.12);
-    border-color: rgba(var(--accent-rgb), 0.34);
-    color: var(--accent);
-  }
-
-  .mobileTabBadge {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 17px;
-    height: 17px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: rgba(var(--accent-rgb), 0.16);
-    color: var(--accent);
-    font-family: var(--font-mono);
-    font-size: 10px;
-    font-weight: 700;
   }
 
   .topBar {
     position: relative;
     top: auto;
     z-index: 1;
-    padding: 14px 16px 12px;
+    padding: 12px 16px 4px;
     background: transparent;
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-  }
-
-  .kbdTag {
-    display: none;
+    border-bottom: none;
   }
 
   .contentBody {
-    padding: 14px 16px 38px;
+    padding: 10px 16px calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
   .statsGrid {
@@ -1921,24 +2180,113 @@
   .overviewSplit {
     grid-template-columns: 1fr;
   }
+
+  .mobileBottomNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 40;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--nav-bg);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 28px rgba(2, 6, 23, 0.08);
+  }
+
+  .mobileBottomItem {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 4px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.16s ease;
+  }
+
+  .mobileBottomIconWrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 28px;
+    border-radius: 999px;
+    transition: background 0.16s ease, color 0.16s ease;
+  }
+
+  .mobileBottomItemActive .mobileBottomIconWrap {
+    background: rgba(var(--accent-rgb), 0.14);
+    color: var(--accent);
+  }
+
+  .mobileBottomLabel {
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    font-weight: 500;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .mobileBottomItemActive .mobileBottomLabel {
+    color: var(--text);
+    font-weight: 700;
+  }
+
+  .mobileBottomBadge {
+    position: absolute;
+    top: 1px;
+    right: 4px;
+    min-width: 15px;
+    height: 15px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #ffffff;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    line-height: 15px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(var(--accent-rgb), 0.35);
+  }
 }
 
 @media (max-width: 680px) {
   .mobileBrandBar {
-    padding: 10px 14px;
+    padding: 9px 14px;
   }
 
   .topBar {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 10px;
-    padding: 12px 14px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 12px 14px 6px;
+  }
+
+  .topBarTitleGroup {
+    display: contents;
   }
 
   .topBarHeadingRow {
-    justify-content: space-between;
-    width: 100%;
-    gap: 8px;
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .livePill {
+    display: none;
   }
 
   .pageTitle {
@@ -1946,34 +2294,28 @@
   }
 
   .pageSubtitle {
-    font-size: 12.5px;
-    line-height: 1.4;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 12.2px;
+    line-height: 1.42;
+    margin-top: 2px;
   }
 
   .topBarRight {
-    width: 100%;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .cmdTriggerBtn {
-    flex: 1;
-    justify-content: flex-start;
-    padding: 7px 11px;
-    font-size: 12px;
+    grid-column: 2;
+    grid-row: 1;
+    width: auto;
+    justify-self: end;
+    flex-shrink: 0;
   }
 
   .topBarRight .goldBtn {
-    padding: 8px 14px;
-    font-size: 12.5px;
-  }
-
-  .mobileNavStrip {
-    padding: 8px 14px;
+    padding: 8px 13px;
+    font-size: 12px;
   }
 
   .contentBody {
-    padding: 12px 14px 36px;
+    padding: 10px 14px calc(92px + env(safe-area-inset-bottom, 0px));
     gap: 12px;
   }
 
@@ -2054,10 +2396,38 @@
     gap: 8px;
   }
 
+  .jobsToolbarRight {
+    order: -1;
+    width: 100%;
+    flex: none;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .toolbar .filterGroup {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 4px;
+  }
+
+  .toolbar .chipBtn {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .deptSelectSlot {
+    margin-left: auto;
+  }
+
+  .deptSelectSlot > div {
+    min-width: 118px;
+  }
+
   .searchWrap {
     min-width: 0;
     max-width: 100%;
-    flex: 1 1 160px;
+    flex: 1 1 140px;
   }
 
   .jobsGrid,
@@ -2073,6 +2443,9 @@
 
   .modalBackdrop {
     padding: 10px;
+    background: rgba(2, 6, 23, 0.72);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
   }
 
   .modalPanel,
@@ -2089,5 +2462,10 @@
 
   .drawerFoot {
     flex-wrap: wrap;
+  }
+
+  .deptFolderGrid {
+    grid-template-columns: 1fr;
+    gap: 9px;
   }
 }

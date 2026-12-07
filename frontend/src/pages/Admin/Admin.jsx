@@ -396,11 +396,23 @@ function AdminInner() {
             </span>
             <div className={styles.brandTextWrap}>
               <span className={styles.brandTitle}>VELTAZ</span>
-              <span className={styles.brandSub}>Founder OS</span>
+              <span className={styles.brandSub}>
+                <span className={styles.mobileLiveDot} aria-hidden="true" />
+                Founder OS
+              </span>
             </div>
           </div>
 
           <div className={styles.mobileBrandActions}>
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className={styles.iconBtn}
+              title="Quick Jump"
+              aria-label="Quick Jump"
+            >
+              <BsSearch size={13} />
+            </button>
             <Link to="/" className={styles.mobileSiteLink}>
               <BsArrowLeft size={11} />
               <span>Site</span>
@@ -455,29 +467,6 @@ function AdminInner() {
             </button>
           </div>
         </header>
-
-        {/* Mobile Tab Strip */}
-        <nav className={styles.mobileNavStrip} aria-label="Mobile Admin Tabs">
-          {TABS.map((t) => {
-            const count =
-              t.id === 'applications' && appCounts.new > 0
-                ? appCounts.new
-                : t.id === 'contacts' && contactCounts.new > 0
-                  ? contactCounts.new
-                  : null
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`${styles.chipBtn} ${activeTab === t.id ? styles.chipBtnActive : ''}`}
-              >
-                <span>{t.label}</span>
-                {count !== null && <span className={styles.mobileTabBadge}>{count}</span>}
-              </button>
-            )
-          })}
-        </nav>
 
         <div className={styles.contentBody}>
           <ErrorBoundary name="AdminWorkspace">
@@ -570,6 +559,35 @@ function AdminInner() {
         </div>
       </div>
 
+      {/* Native Mobile Bottom Tab Bar */}
+      <nav className={styles.mobileBottomNav} aria-label="Mobile Admin Navigation">
+        {TABS.map((t) => {
+          const Icon = t.icon
+          const isActive = activeTab === t.id
+          const count =
+            t.id === 'applications' && appCounts.new > 0
+              ? appCounts.new
+              : t.id === 'contacts' && contactCounts.new > 0
+                ? contactCounts.new
+                : null
+          return (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`${styles.mobileBottomItem} ${isActive ? styles.mobileBottomItemActive : ''}`}
+            >
+              <span className={styles.mobileBottomIconWrap}>
+                <Icon size={17} aria-hidden="true" />
+                {count !== null && <span className={styles.mobileBottomBadge}>{count}</span>}
+              </span>
+              <span className={styles.mobileBottomLabel}>{t.shortLabel || t.label}</span>
+            </button>
+          )
+        })}
+      </nav>
+
       {/* Command Palette (Ctrl+K / Cmd+K) */}
       <AdminCommandPalette
         isOpen={cmdOpen}
@@ -584,13 +602,16 @@ function AdminInner() {
       />
 
       {/* Create / Edit Job Modal */}
-      <JobEditorModal
-        isOpen={jobModalState.open}
-        job={jobModalState.job}
-        departmentsCatalog={departmentsCatalog}
-        onClose={() => setJobModalState({ open: false, job: null })}
-        onSave={handleSaveJob}
-      />
+      {jobModalState.open && (
+        <JobEditorModal
+          key={jobModalState.job?._id || 'new'}
+          isOpen
+          job={jobModalState.job}
+          departmentsCatalog={departmentsCatalog}
+          onClose={() => setJobModalState({ open: false, job: null })}
+          onSave={handleSaveJob}
+        />
+      )}
 
       {/* Centered Job Detail Inspection Modal */}
       <JobDetailModal
