@@ -59,6 +59,7 @@ export function CobeGlobe({
 }: CobeGlobeProps) {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
+  const hitTargetRef = useRef<HTMLDivElement>(null)
   const pointerInteracting = useRef<{ x: number; y: number } | null>(null)
   const lastPointer = useRef<{ x: number; y: number; t: number } | null>(null)
   const dragOffset = useRef({ phi: 0, theta: 0 })
@@ -68,9 +69,19 @@ export function CobeGlobe({
   const isPausedRef = useRef(false)
   const isVisibleRef = useRef(false)
 
-  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLCanvasElement>) => {
+  const handlePointerDown = useCallback((e: ReactPointerEvent<HTMLDivElement>) => {
+    const el = hitTargetRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const cx = rect.left + rect.width / 2
+    const cy = rect.top + rect.height / 2
+    const r = Math.min(rect.width, rect.height) / 2
+    const dx = e.clientX - cx
+    const dy = e.clientY - cy
+    if (dx * dx + dy * dy > r * r) return
+
     pointerInteracting.current = { x: e.clientX, y: e.clientY }
-    if (canvasRef.current) canvasRef.current.style.cursor = 'grabbing'
+    el.style.cursor = 'grabbing'
     isPausedRef.current = true
   }, [])
 
@@ -100,16 +111,18 @@ export function CobeGlobe({
       lastPointer.current = null
     }
     pointerInteracting.current = null
-    if (canvasRef.current) canvasRef.current.style.cursor = 'grab'
+    if (hitTargetRef.current) hitTargetRef.current.style.cursor = 'grab'
     isPausedRef.current = false
   }, [])
 
   useEffect(() => {
     window.addEventListener('pointermove', handlePointerMove, { passive: true })
     window.addEventListener('pointerup', handlePointerUp, { passive: true })
+    window.addEventListener('pointercancel', handlePointerUp, { passive: true })
     return () => {
       window.removeEventListener('pointermove', handlePointerMove)
       window.removeEventListener('pointerup', handlePointerUp)
+      window.removeEventListener('pointercancel', handlePointerUp)
     }
   }, [handlePointerMove, handlePointerUp])
 
@@ -303,17 +316,32 @@ export function CobeGlobe({
     >
       <canvas
         ref={canvasRef}
-        onPointerDown={handlePointerDown}
         style={{
           width: '100%',
           height: '100%',
-          cursor: 'grab',
           opacity: 0,
           transition: 'opacity 0.9s ease',
           borderRadius: '50%',
-          touchAction: 'none',
+          pointerEvents: 'none',
           background: 'transparent',
           display: 'block',
+        }}
+      />
+      <div
+        ref={hitTargetRef}
+        aria-hidden="true"
+        onPointerDown={handlePointerDown}
+        style={{
+          position: 'absolute',
+          top: '10%',
+          left: '10%',
+          width: '80%',
+          height: '80%',
+          borderRadius: '50%',
+          clipPath: 'circle(50% at 50% 50%)',
+          cursor: 'grab',
+          touchAction: 'none',
+          background: 'transparent',
         }}
       />
       {markers.map((m) => (

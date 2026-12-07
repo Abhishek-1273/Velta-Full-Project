@@ -1346,10 +1346,10 @@
   composes: borderBeamLine from '../../styles/shared.module.css';
   background: conic-gradient(from 0deg,
       transparent 0deg,
-      transparent 292deg,
-      rgba(37, 99, 235, 0.28) 318deg,
-      #3b82f6 342deg,
-      var(--gold) 356deg,
+      transparent 276deg,
+      rgba(37, 99, 235, 0.28) 308deg,
+      #2563eb 338deg,
+      var(--gold) 355deg,
       transparent 360deg);
 }
 
@@ -1655,6 +1655,21 @@
 
   .urlMobileText {
     display: inline;
+    white-space: nowrap;
+  }
+
+  .projectBtnRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+
+  .projectBtnRow :global(.btn) {
+    width: 100%;
+    padding: 9px 8px;
+    font-size: clamp(11.2px, 3vw, 12.5px);
+    justify-content: center;
     white-space: nowrap;
   }
 }

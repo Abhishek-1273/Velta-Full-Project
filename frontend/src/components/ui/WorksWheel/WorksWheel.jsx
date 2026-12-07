@@ -358,9 +358,13 @@ export default function WorksWheel({
             className={styles.frontTitleSlot}
             style={{ fontSize: metrics.title }}
           >
-            <span className={styles.frontRoleName}>{activeItem.title}</span>
+            <span className={styles.frontRoleName}>
+              <span className={styles.frontTextChip}>{activeItem.title}</span>
+            </span>
             <span className={styles.frontRoleMeta}>
-              {activeItem.workMode} · {activeItem.compensation}
+              <span className={styles.frontTextChip}>
+                {activeItem.workMode} · {activeItem.compensation}
+              </span>
             </span>
             {action && (
               <button

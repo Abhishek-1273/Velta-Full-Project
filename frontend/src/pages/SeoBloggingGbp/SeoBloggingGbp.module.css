@@ -1881,6 +1881,11 @@
     width: 100%;
   }
 
+  .auditHeading {
+    font-size: clamp(17.5px, 5.6vw, 24px);
+    white-space: nowrap;
+  }
+
   .auditTimelineCol {
     padding-left: 44px;
     gap: 12px;

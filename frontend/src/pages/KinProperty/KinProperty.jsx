@@ -253,19 +253,21 @@ function KinPropertyInner() {
                 ))}
               </motion.span>
 
-              <motion.span
-                className={styles.titleLineGradient}
-                aria-hidden="true"
-                initial={
-                  reduceMotion
-                    ? false
-                    : { opacity: 0, x: 56, filter: 'blur(6px)' }
-                }
-                animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
-                transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1], delay: 0.22 }}
-              >
-                Digital Presence.
-              </motion.span>
+              <span className={styles.titleLineChip}>
+                <motion.span
+                  className={styles.titleLineGradient}
+                  aria-hidden="true"
+                  initial={
+                    reduceMotion
+                      ? false
+                      : { opacity: 0, x: 56, filter: 'blur(6px)' }
+                  }
+                  animate={{ opacity: 1, x: 0, filter: 'blur(0px)' }}
+                  transition={{ duration: 0.78, ease: [0.16, 1, 0.3, 1], delay: 0.22 }}
+                >
+                  Digital Presence.
+                </motion.span>
+              </span>
             </h1>
 
             <motion.div
@@ -282,21 +284,25 @@ function KinPropertyInner() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1], delay: 0.45 }}
             >
-              {heroDescWords.map((word, idx) => (
-                <motion.span
-                  key={`${word}-${idx}`}
-                  className={styles.heroWordSpan}
-                  initial={reduceMotion ? false : { opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{
-                    duration: 0.38,
-                    ease: [0.16, 1, 0.3, 1],
-                    delay: 0.48 + idx * 0.02,
-                  }}
-                >
-                  {word}
-                </motion.span>
-              ))}
+              <span className={styles.heroNarrativeHighlight}>
+                {heroDescWords.map((word, idx) => (
+                  <React.Fragment key={`${word}-${idx}`}>
+                    <motion.span
+                      className={styles.heroWordSpan}
+                      initial={reduceMotion ? false : { opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{
+                        duration: 0.38,
+                        ease: [0.16, 1, 0.3, 1],
+                        delay: 0.48 + idx * 0.02,
+                      }}
+                    >
+                      {word}
+                    </motion.span>
+                    {idx < heroDescWords.length - 1 ? ' ' : ''}
+                  </React.Fragment>
+                ))}
+              </span>
             </motion.p>
           </div>
         </div>

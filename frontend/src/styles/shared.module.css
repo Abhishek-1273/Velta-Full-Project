@@ -144,19 +144,19 @@
 
 @keyframes borderBeamSpin {
   from {
-    transform: rotate(0deg);
+    transform: translate(-50%, -50%) rotate(0deg);
   }
   to {
-    transform: rotate(360deg);
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
 .borderBeamLine {
   position: absolute;
-  width: 250%;
-  height: 250%;
-  top: -75%;
-  left: -75%;
+  top: 50%;
+  left: 50%;
+  width: clamp(920px, 165%, 1650px);
+  aspect-ratio: 1 / 1;
   animation: borderBeamSpin 6.5s linear infinite;
   will-change: transform;
 }

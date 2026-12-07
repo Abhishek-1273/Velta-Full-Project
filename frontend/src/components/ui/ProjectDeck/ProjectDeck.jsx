@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
+  AnimatePresence,
   MotionConfig,
   animate,
   m as motion,
@@ -7,7 +9,10 @@ import {
   useReducedMotion,
   useTransform,
 } from 'framer-motion'
-import { BsCheckCircleFill } from 'react-icons/bs'
+import {
+  BsArrowsAngleExpand,
+  BsCheckCircleFill,
+} from 'react-icons/bs'
 import { syncLenisScroll } from '../../../hooks/useLenis.js'
 import { useMediaQuery } from '../../../hooks/useMediaQuery.js'
 import styles from './ProjectDeck.module.css'
@@ -27,7 +32,7 @@ function arrived(j, v, count) {
   return easeOut(clamp01((v * span - (j - 1)) / ENTER))
 }
 
-function DeckCard({ project, index, count, progress, still, ground, enterTravel, stackStep }) {
+function DeckCard({ project, index, count, progress, still, ground, enterTravel, stackStep, onOpenLightbox }) {
   const above = (v) => {
     let n = 0
     for (let j = index + 1; j < count; j++) {
@@ -63,13 +68,23 @@ function DeckCard({ project, index, count, progress, still, ground, enterTravel,
       }}
     >
       <div className={styles.cardSurface} style={{ background: ground }}>
-        <img
-          src={project.image}
-          alt={`${project.name} screen`}
-          loading="eager"
-          decoding="sync"
-          className={styles.cardImg}
-        />
+        <button
+          type="button"
+          onClick={() => onOpenLightbox(index)}
+          className={styles.cardClickBtn}
+          aria-label={`Open full preview of ${project.name}`}
+        >
+          <img
+            src={project.image}
+            alt={`${project.name} screen`}
+            loading="eager"
+            decoding="sync"
+            className={styles.cardImg}
+          />
+          <span className={styles.expandHint} aria-hidden="true">
+            <BsArrowsAngleExpand size={12} />
+          </span>
+        </button>
 
         {/* Inverted cutout screen label (plain info tag — no external link) */}
         <ScreenCutoutBadge
@@ -126,6 +141,21 @@ export default function ProjectDeck({
   const reduceMotion = useReducedMotion() ?? false
   const count = projects.length || 1
   const [activeIdx, setActiveIdx] = useState(0)
+  const [lightboxIdx, setLightboxIdx] = useState(null)
+
+  useEffect(() => {
+    if (lightboxIdx === null || typeof window === 'undefined') return undefined
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightboxIdx(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [lightboxIdx])
 
   // Preload all deck screenshots immediately so card stacking never flashes blank white
   useEffect(() => {
@@ -365,6 +395,7 @@ export default function ProjectDeck({
                   ground={ground}
                   enterTravel={isMobileDeck ? 46 : 108}
                   stackStep={isMobileDeck ? 1.15 : 1.55}
+                  onOpenLightbox={setLightboxIdx}
                 />
               ))}
             </div>
@@ -372,6 +403,37 @@ export default function ProjectDeck({
         </div>
       </section>
       </div>
+
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {lightboxIdx !== null && projects[lightboxIdx] && (
+              <motion.div
+                className={styles.lightboxBackdrop}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`${projects[lightboxIdx].name} full preview`}
+                initial={reduceMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={reduceMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setLightboxIdx(null)}
+              >
+                <motion.img
+                  src={projects[lightboxIdx].image}
+                  alt={`${projects[lightboxIdx].name} full screen preview`}
+                  className={styles.lightboxImg}
+                  initial={reduceMotion ? false : { opacity: 0, scale: 0.96, y: 10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={reduceMotion ? undefined : { opacity: 0, scale: 0.97, y: 6 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                  onClick={(e) => e.stopPropagation()}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </MotionConfig>
   )
 }

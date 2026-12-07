@@ -117,6 +117,10 @@
   color: var(--muted);
 }
 
+.frontTextChip {
+  display: contents;
+}
+
 .frontApplyBtn {
   pointer-events: none;
   margin-top: 10px;
@@ -251,12 +255,27 @@
 
   .frontRoleName {
     font-size: clamp(19px, 5vw, 22px);
-    line-height: 1.15;
+    line-height: 1.65;
   }
 
   .frontRoleMeta {
     font-size: 12px;
-    line-height: 1.35;
+    line-height: 1.85;
+  }
+
+  .frontTextChip {
+    display: inline;
+    padding: 3px 10px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  :global([data-theme="dark"]) .frontTextChip {
+    background: rgba(15, 23, 42, 0.74);
   }
 
   .frontApplyBtn {

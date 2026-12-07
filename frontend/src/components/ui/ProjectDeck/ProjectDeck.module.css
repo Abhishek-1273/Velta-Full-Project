@@ -234,12 +234,48 @@
   border-color: rgba(255, 255, 255, 0.1);
 }
 
+.cardClickBtn {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: zoom-in;
+  text-align: left;
+}
+
 .cardImg {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   object-fit: cover;
   object-position: top center;
+}
+
+.expandHint {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cardClickBtn:hover .expandHint {
+  transform: scale(1.08);
+  background: rgba(15, 23, 42, 0.78);
 }
 
 .dimOverlay {
@@ -320,7 +356,14 @@
 
   .deckColumn {
     margin-inline: auto;
-    padding-top: 26px;
+    padding-top: 28px;
+  }
+
+  .cardImg {
+    aspect-ratio: 16 / 10;
+    object-fit: contain;
+    object-position: top center;
+    background: #ffffff;
   }
 
   .infoColumn {
@@ -347,7 +390,7 @@
   }
 
   .cardImg {
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 10;
   }
 
   .infoSummary,
@@ -367,8 +410,38 @@
 
 @media (prefers-reduced-motion: reduce) {
   .infoColumn,
-  .stepBar {
+  .stepBar,
+  .expandHint {
     animation: none;
     transition: none;
   }
+}
+
+/* ── FULLSCREEN IMAGE LIGHTBOX ── */
+.lightboxBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-floating);
+  background: rgba(2, 6, 23, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  cursor: zoom-out;
+  overscroll-behavior: contain;
+}
+
+.lightboxImg {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(1160px, 94vw);
+  max-height: 86dvh;
+  object-fit: contain;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55);
+  cursor: default;
 }
