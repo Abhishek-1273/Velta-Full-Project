@@ -437,14 +437,31 @@
   }
 
   .heroSection {
-    min-height: 100svh;
-    min-height: 100dvh;
+    min-height: 0;
+    height: clamp(520px, 142vw, 600px);
     align-items: flex-start;
-    padding: clamp(360px, 52vh, 455px) 0 88px;
+    padding: clamp(239px, 66.5vw, 285px) 0 36px;
+  }
+
+  .heroBgMedia::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      96deg,
+      rgba(235, 217, 209, 0.45) 0%,
+      rgba(235, 217, 209, 0.18) 46%,
+      rgba(235, 217, 209, 0) 74%
+    );
+    pointer-events: none;
+  }
+
+  .heroBgMedia::after {
+    height: 64px;
   }
 
   .heroBgImg {
-    object-position: 68% bottom;
+    object-position: 66% bottom;
   }
 
   /* Hero tilted phones centered & scaled */
@@ -470,23 +487,28 @@
 
   /* Headings size scaling */
   .heroLeft {
-    max-width: min(285px, 78vw);
+    max-width: min(272px, 76vw);
   }
 
   .heroMainTitle {
-    font-size: clamp(27px, 7.2vw, 35px);
+    font-size: clamp(26px, 7vw, 34px);
     line-height: 1.04;
     margin-bottom: 0;
   }
 
   .titleLineGradient {
-    font-size: clamp(35px, 9.4vw, 46px);
+    font-size: clamp(34px, 9.2vw, 44px);
+  }
+
+  .heroEditorialRule {
+    margin: 11px 0 9px;
   }
 
   .heroNarrative {
-    font-size: 13.2px;
-    line-height: 1.5;
-    max-width: 268px;
+    font-size: 13px;
+    line-height: 1.48;
+    max-width: 262px;
+    color: rgba(24, 19, 18, 0.9);
     margin-bottom: 0;
   }
 

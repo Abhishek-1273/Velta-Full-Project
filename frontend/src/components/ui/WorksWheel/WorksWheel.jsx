@@ -4,7 +4,7 @@ import styles from './WorksWheel.module.css'
 /* Bold full-size card showcase in drum while keeping ring safely inside viewport */
 const CARD_H = 0.44
 const CARD_MAX_W_DESKTOP = 0.40
-const CARD_MAX_W_MOBILE = 0.72
+const CARD_MAX_W_MOBILE = 0.66
 const CARD_RATIO = 1.45
 const STEP = 40
 const DRUM = 2.15
@@ -113,7 +113,7 @@ export default function WorksWheel({
     if (!stage.h || !count) return undefined
     let frame = 0
     let inView = true
-    const { ringR, ringScale, drumR, bow } = metrics
+    const { ringR, ringScale, drumR, bow, isNarrow } = metrics
 
     const stopLoop = () => {
       if (frame) {
@@ -163,8 +163,14 @@ export default function WorksWheel({
             m
           )
           const hidden = m > 0.5 && Math.abs(d) > CULL
-          card.style.opacity = hidden ? '0' : '1'
-          card.style.pointerEvents = hidden ? 'none' : 'auto'
+          let opacity = hidden ? 0 : 1
+          if (!hidden && isNarrow && m > 0.45 && d > 0.22) {
+            const lowerFade = 1 - clamp((d - 0.22) / 0.42, 0, 1)
+            const drumBlend = clamp((m - 0.45) / 0.25, 0, 1)
+            opacity = lerp(1, lowerFade, drumBlend)
+          }
+          card.style.opacity = opacity.toFixed(3)
+          card.style.pointerEvents = opacity > 0.15 ? 'auto' : 'none'
           card.style.zIndex = String(Math.round(100 - Math.abs(d) * 2))
         }
         const face = card?.firstElementChild
