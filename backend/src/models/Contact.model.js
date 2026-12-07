@@ -22,6 +22,8 @@ export const TIMELINES = [
     'Flexible'
 ];
 
+export const CONTACT_STATUSES = ['new', 'contacted', 'qualified', 'archived'];
+
 const contactSchema = new mongoose.Schema({
     fullName: {
         type: String,
@@ -71,6 +73,26 @@ const contactSchema = new mongoose.Schema({
     timeline: {
         type: String,
         default: '',
+    },
+    status: {
+        type: String,
+        enum: CONTACT_STATUSES,
+        default: 'new',
+    },
+    adminNotes: {
+        type: String,
+        trim: true,
+        maxlength: 1500,
+        default: '',
+    },
+    reviewedAt: {
+        type: Date,
+        default: null,
+    },
+    reviewedBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
     },
 }, {
     timestamps: true

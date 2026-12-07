@@ -1,18 +1,18 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import EyebrowPill from '../../components/ui/EyebrowPill/EyebrowPill.jsx'
 import styles from './PrivacyPolicy.module.css'
 
 export default function PrivacyPolicy() {
   useEffect(() => {
-    document.title = 'Privacy Policy | VeltaZ — Digital Systems & Software'
     window.scrollTo(0, 0)
   }, [])
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.ambientBlob} />
       <div className={styles.container}>
-        <div className={styles.badge}>Security &amp; Transparency</div>
+        <EyebrowPill text="PRIVACY POLICY · VELTAZ" className={styles.eyebrow} />
         <h1 className={styles.title}>Privacy Policy</h1>
         <p className={styles.lastUpdated}>Last Updated: November 2026</p>
 
@@ -104,6 +104,6 @@ export default function PrivacyPolicy() {
           </section>
         </article>
       </div>
-    </main>
+    </div>
   )
 }

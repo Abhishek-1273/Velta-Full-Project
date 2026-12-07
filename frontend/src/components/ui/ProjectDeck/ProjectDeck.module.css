@@ -1,0 +1,374 @@
+.deckShell {
+  width: 100%;
+}
+
+.deckHeader {
+  text-align: center;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: clamp(52px, 6.5vh, 76px) 20px clamp(12px, 1.8vh, 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.deckRunway {
+  position: relative;
+  width: 100%;
+}
+
+.stickyStage {
+  position: sticky;
+  top: clamp(92px, 11.5svh, 112px);
+  height: calc(100svh - clamp(92px, 11.5svh, 112px));
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: clamp(22px, 3svh, 34px) 20px clamp(24px, 3svh, 36px);
+}
+
+.deckEyebrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(139, 80, 32, 0.07);
+  border: 1px solid rgba(139, 80, 32, 0.18);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8b5020;
+  white-space: nowrap;
+}
+
+:global([data-theme='dark']) .deckEyebrow {
+  color: #d4b06a;
+  background: rgba(212, 176, 106, 0.1);
+  border-color: rgba(212, 176, 106, 0.24);
+}
+
+.deckHeading {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  color: var(--text);
+  margin: 0;
+}
+
+.deckSubtitle {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text2);
+  margin: 2px 0 0;
+}
+
+.splitLayout {
+  width: 100%;
+  max-width: 1140px;
+  display: grid;
+  grid-template-columns: 0.78fr 1.22fr;
+  gap: clamp(22px, 3.2vw, 44px);
+  align-items: center;
+}
+
+/* ── LEFT COLUMN: SYNCED EDITORIAL INFO ── */
+.infoColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  animation: fadeDeckInfo 0.28s ease;
+}
+
+@keyframes fadeDeckInfo {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.stepMeta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stepCounter {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: #8b5020;
+}
+
+:global([data-theme='dark']) .stepCounter {
+  color: #d4b06a;
+}
+
+.stepPill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+}
+
+.infoTitle {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0;
+}
+
+.infoSummary {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--text2);
+  margin: 0;
+}
+
+.infoList {
+  list-style: none;
+  padding: 0;
+  margin: 4px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.infoListItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--text);
+}
+
+.infoListItem svg {
+  color: #8b5020;
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+:global([data-theme='dark']) .infoListItem svg {
+  color: #d4b06a;
+}
+
+.stepBars {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.stepBar {
+  composes: stepBar from '../../../styles/shared.module.css';
+}
+
+:global([data-theme='dark']) .stepBar {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.stepBar.stepBarActive {
+  width: 38px;
+  background-color: #8b5020;
+}
+
+:global([data-theme='dark']) .stepBar.stepBarActive {
+  background-color: #d4b06a;
+}
+
+/* ── RIGHT COLUMN: 3D DECK STACK ── */
+.deckColumn {
+  display: grid;
+  place-items: center;
+  width: min(100%, calc(58svh * 16 / 9));
+  margin-left: auto;
+  padding-top: 24px;
+  perspective: 1600px;
+}
+
+.cardWrap {
+  grid-column: 1 / 2;
+  grid-row: 1 / 2;
+  width: 100%;
+  transform-origin: 50% 25%;
+  will-change: transform;
+}
+
+.cardSurface {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  box-shadow: none;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+}
+
+:global([data-theme='dark']) .cardSurface {
+  box-shadow: none;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.cardImg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.dimOverlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background: #0a0c14;
+}
+
+/* ── BOTTOM-RIGHT STATIC SCREEN CUTOUT (NO LINK) ── */
+.cutoutAnchor {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+}
+
+.cornerTop {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+}
+
+.cornerLeft {
+  position: absolute;
+  right: 100%;
+  bottom: 0;
+}
+
+.cornerSvg {
+  display: block;
+}
+
+.cutoutBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-top-left-radius: 14px;
+  padding: 9px 14px 7px 16px;
+}
+
+.cutoutNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: #8b5020;
+}
+
+:global([data-theme='dark']) .cutoutNum {
+  color: #d4b06a;
+}
+
+.cutoutTitle {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .deckHeader {
+    padding: clamp(28px, 4vh, 42px) 16px 8px;
+  }
+
+  .stickyStage {
+    top: clamp(86px, 13svh, 118px);
+    height: auto;
+    justify-content: flex-start;
+    padding: 12px 14px 24px;
+    overflow: hidden;
+  }
+
+  .splitLayout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .deckColumn {
+    margin-inline: auto;
+    padding-top: 26px;
+  }
+
+  .infoColumn {
+    position: relative;
+    z-index: 6;
+    gap: 8px;
+  }
+
+  .stepBars {
+    position: relative;
+    z-index: 8;
+    margin-top: 6px;
+    margin-bottom: 4px;
+  }
+
+  .infoList {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cardSurface {
+    border-radius: 14px;
+  }
+
+  .cardImg {
+    aspect-ratio: 4 / 3;
+  }
+
+  .infoSummary,
+  .infoListItem {
+    font-size: 12.5px;
+  }
+
+  .cutoutBadge {
+    padding: 7px 10px 5px 12px;
+    border-top-left-radius: 12px;
+  }
+
+  .cutoutTitle {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .infoColumn,
+  .stepBar {
+    animation: none;
+    transition: none;
+  }
+}

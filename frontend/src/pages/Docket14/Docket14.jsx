@@ -1,13 +1,18 @@
-import React, { useState, useRef } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { FaArrowLeft } from 'react-icons/fa'
+import AmbientSaaSIcons from '../../components/ui/AmbientSaaSIcons.jsx'
+import EyebrowPill from '../../components/ui/EyebrowPill/EyebrowPill.jsx'
+import { useLenis } from '../../hooks/useLenis.js'
 import styles from './Docket14.module.css'
 
 export default function Docket14() {
+  useLenis({ duration: 1.1 })
   const navigate = useNavigate()
   // Video player refs and playing states
   const employeeVideoRef = useRef(null)
   const adminVideoRef = useRef(null)
+  const toastTimerRef = useRef(0)
   const [employeePlaying, setEmployeePlaying] = useState(true)
   const [adminPlaying, setAdminPlaying] = useState(true)
 
@@ -15,10 +20,37 @@ export default function Docket14() {
   const [toastMsg, setToastMsg] = useState('')
   const [showToast, setShowToast] = useState(false)
 
+  useEffect(() => () => window.clearTimeout(toastTimerRef.current), [])
+
+  useEffect(() => {
+    const empVid = employeeVideoRef.current
+    const admVid = adminVideoRef.current
+    if (typeof IntersectionObserver === 'undefined') return undefined
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const vid = entry.target
+          if (entry.isIntersecting) {
+            if ((vid === empVid && employeePlaying) || (vid === admVid && adminPlaying)) {
+              vid.play().catch(() => {})
+            }
+          } else {
+            vid.pause()
+          }
+        })
+      },
+      { rootMargin: '150px 0px' }
+    )
+    if (empVid) io.observe(empVid)
+    if (admVid) io.observe(admVid)
+    return () => io.disconnect()
+  }, [employeePlaying, adminPlaying])
+
   const triggerToast = (msg) => {
     setToastMsg(msg)
     setShowToast(true)
-    setTimeout(() => setShowToast(false), 3000)
+    window.clearTimeout(toastTimerRef.current)
+    toastTimerRef.current = window.setTimeout(() => setShowToast(false), 3000)
   }
 
   const toggleVideoPlay = (videoRef, isPlaying, setIsPlaying, label) => {
@@ -46,12 +78,10 @@ export default function Docket14() {
           <div className={styles.gridOverlay} />
           <div className={styles.ambientGlow} />
         </div>
+        <AmbientSaaSIcons count={2} seed={83} />
         <div className="container">
           <div className={styles.heroContent}>
-            <div className={styles.heroEyebrow}>
-              <span className={styles.heroEyebrowDot} />
-              <span>DOCKET14 · LEGAL TECH</span>
-            </div>
+            <EyebrowPill variant="blue" text="DOCKET14 · LEGAL TECH" />
             <h1 className={styles.heroTitle}>Docket14</h1>
             <p className={styles.heroSub}>
               Centralized case management and task tracking engine built for modern law practices. 
@@ -67,14 +97,10 @@ export default function Docket14() {
       </section>
 
       {/* METRICS & VALUE CAPABILITIES */}
-      <section className="section" style={{ borderTop: '1px solid var(--border)', background: 'var(--bg2)' }}>
+      <section className="section sectionAlt">
         <div className="container">
           <div className={styles.sectionHeader}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>SYSTEM CAPABILITIES</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
+            <EyebrowPill variant="blue" text="SYSTEM CAPABILITIES" />
             <h2>Why Law Firms Trust Docket14</h2>
             <p>Built specifically to eliminate administrative friction and keep case lifecycles transparent.</p>
           </div>
@@ -97,14 +123,10 @@ export default function Docket14() {
       </section>
 
       {/* DUAL APP VIDEO DOCK SHOWCASE */}
-      <section id="showcase" className="section" style={{ borderTop: '1px solid var(--border)' }}>
+      <section id="showcase" className="section sectionBorderTop">
         <div className="container">
           <div className={styles.sectionHeader}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>APP SHOWCASE</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
+            <EyebrowPill variant="blue" text="APP SHOWCASE" />
             <h2>Docket14 Mobile Experience</h2>
             <p>Observe the legal operations system in action. Clean, responsive, and automated workflows.</p>
           </div>
@@ -115,6 +137,11 @@ export default function Docket14() {
               <div 
                 className={styles.phoneMockup} 
                 onClick={() => toggleVideoPlay(employeeVideoRef, employeePlaying, setEmployeePlaying, 'Employee')}
+                role="button"
+                tabIndex={0}
+                aria-pressed={employeePlaying}
+                aria-label="Employee app demo video"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleVideoPlay(employeeVideoRef, employeePlaying, setEmployeePlaying, 'Employee') } }}
                 title={employeePlaying ? 'Click to Pause' : 'Click to Play'}
               >
                 <div className={styles.phoneBezel}>
@@ -126,12 +153,13 @@ export default function Docket14() {
                     loop 
                     muted 
                     playsInline 
+                    preload="metadata"
                     className={styles.phoneScreenVideo}
                   />
                 </div>
                 
                 {/* Center Hover Control Overlay */}
-                <button className={styles.playPauseFloat}>
+                <span aria-hidden="true" className={styles.playPauseFloat}>
                   {employeePlaying ? (
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                       <rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/>
@@ -141,10 +169,10 @@ export default function Docket14() {
                       <polygon points="5 3 19 12 5 21 5 3"/>
                     </svg>
                   )}
-                </button>
+                </span>
               </div>
               <div className={styles.videoShowcaseDetails}>
-                <h4>Employee Workspace</h4>
+                <h3>Employee Workspace</h3>
                 <p>Junior advocates view assigned cases, complete 6-phase lifecycles, and submit travel/filing expense receipts for partner approval.</p>
               </div>
             </div>
@@ -154,6 +182,11 @@ export default function Docket14() {
               <div 
                 className={styles.phoneMockup} 
                 onClick={() => toggleVideoPlay(adminVideoRef, adminPlaying, setAdminPlaying, 'Admin')}
+                role="button"
+                tabIndex={0}
+                aria-pressed={adminPlaying}
+                aria-label="Admin app demo video"
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleVideoPlay(adminVideoRef, adminPlaying, setAdminPlaying, 'Admin') } }}
                 title={adminPlaying ? 'Click to Pause' : 'Click to Play'}
               >
                 <div className={styles.phoneBezel}>
@@ -165,12 +198,13 @@ export default function Docket14() {
                     loop 
                     muted 
                     playsInline 
+                    preload="metadata"
                     className={styles.phoneScreenVideo}
                   />
                 </div>
 
                 {/* Center Hover Control Overlay */}
-                <button className={styles.playPauseFloat}>
+                <span aria-hidden="true" className={styles.playPauseFloat}>
                   {adminPlaying ? (
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
                       <rect x="5" y="4" width="4" height="16" rx="1"/><rect x="15" y="4" width="4" height="16" rx="1"/>
@@ -180,10 +214,10 @@ export default function Docket14() {
                       <polygon points="5 3 19 12 5 21 5 3"/>
                     </svg>
                   )}
-                </button>
+                </span>
               </div>
               <div className={styles.videoShowcaseDetails}>
-                <h4>Admin Control Dashboard</h4>
+                <h3>Admin Control Dashboard</h3>
                 <p>Managing lawyers register new CNR case files, assign associates, monitor live activity logs, and audit ledger balances.</p>
               </div>
             </div>

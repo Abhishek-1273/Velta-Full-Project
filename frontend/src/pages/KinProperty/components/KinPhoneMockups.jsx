@@ -3,15 +3,11 @@ import {
   BsGeoAltFill, 
   BsBellFill, 
   BsCheckCircleFill, 
-  BsHouseDoorFill, 
-  BsBuilding, 
-  BsGridFill, 
   BsWhatsapp, 
   BsTelephoneFill,
   BsPlusCircleFill,
   BsShieldCheck,
   BsStarFill,
-  BsArrowRightShort,
   BsHeartFill,
   BsChatDotsFill,
   BsSendFill,
@@ -72,7 +68,7 @@ export function ScreenListingDiscovery() {
             src="https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=600&q=80" 
             alt="Villa Serenity" 
             className={styles.cardImage} 
-          />
+            decoding="async" loading="lazy" />
           <div className={styles.imageOverlayBadge}>
             <BsShieldCheck size={9} />
             <span>VERIFIED MLS</span>
@@ -89,11 +85,11 @@ export function ScreenListingDiscovery() {
                 src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&q=80" 
                 alt="Agent" 
                 className={styles.agentImg} 
-              />
+                decoding="async" loading="lazy" />
               <span className={styles.agentName}>Kin Verified Agent</span>
               <BsCheckCircleFill className={styles.verifiedCheck} size={8} />
             </div>
-            <button className={styles.viewBtn}>View</button>
+            <button tabIndex={-1} className={styles.viewBtn}>View</button>
           </div>
         </div>
       </div>
@@ -105,7 +101,7 @@ export function ScreenListingDiscovery() {
             src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=200&q=80" 
             alt="Emerald Heights" 
             className={styles.miniThumb} 
-          />
+            decoding="async" loading="lazy" />
         </div>
         <div className={styles.miniDetails}>
           <span className={styles.miniTitle}>Emerald Heights, Baner</span>
@@ -198,7 +194,7 @@ export function ScreenAgentCrm() {
       </div>
 
       {/* Quick Add Button */}
-      <button className={styles.addPropertyBtn}>
+      <button tabIndex={-1} className={styles.addPropertyBtn}>
         <BsPlusCircleFill size={10} />
         <span>+ Add New Listing</span>
       </button>
@@ -218,7 +214,7 @@ export function ScreenPropertyDetail() {
           src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=600&q=80" 
           alt="The Grand Orchid Penthouse" 
           className={styles.detailHeroImg} 
-        />
+          decoding="async" loading="lazy" />
         <div className={styles.detailTagRow}>
           <span className={styles.detailBadgeVerified}>
             <BsShieldCheck size={9} /> Verified Land Registry
@@ -275,7 +271,7 @@ export function ScreenPropertyDetail() {
             <BsWhatsapp size={12} />
             <span>Direct WhatsApp Inquiry</span>
           </a>
-          <button className={styles.tourActionBtn}>
+          <button tabIndex={-1} className={styles.tourActionBtn}>
             <BsTelephoneFill size={10} />
             <span>Schedule Tour</span>
           </button>
@@ -307,7 +303,7 @@ export function ScreenSocialReel() {
           src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80" 
           alt="Baner Luxury Penthouse Reel" 
           className={styles.reelMediaImg} 
-        />
+          decoding="async" loading="lazy" />
         <div className={styles.reelGradientOverlay} />
 
         {/* Center Glassmorphic Play Button */}
@@ -359,9 +355,9 @@ export function ScreenSocialReel() {
 }
 
 /* =========================================================================
-   SCREEN 5: WHATSFLOW CRM — DIRECT WHATSAPP LEAD INBOX & BOT DISPATCH
+   SCREEN 5: KINFLOW CRM — DIRECT WHATSAPP LEAD INBOX & BOT DISPATCH
    ========================================================================= */
-export function ScreenWhatsFlowChat() {
+export function ScreenKinFlowChat() {
   return (
     <div className={styles.phoneScreen} style={{ background: '#EFEAE2' }}>
       {/* WhatsApp Chat Top Header */}
@@ -409,12 +405,12 @@ export function ScreenWhatsFlowChat() {
           </div>
         </div>
 
-        {/* 2. WhatsFlow Bot Instant Response (0.8s) */}
+        {/* 2. KinFlow Bot Instant Response (0.8s) */}
         <div className={styles.waMsgInbound}>
           <div className={styles.waBubbleIn}>
             <div className={styles.waBotBadge}>
               <span className={styles.botBadgePulse} />
-              <span>WhatsFlow Bot &bull; Instant Dossier</span>
+              <span>PropVia Bot &bull; Real-Estate Dossier</span>
             </div>
             <p className={styles.waMsgText}>
               Hello Vikram! 👋 Thanks for your inquiry. We&apos;ve assigned your lead to <strong>Dhruv (Senior Broker, Baner)</strong>. Here is your verified dossier:
@@ -474,7 +470,7 @@ export function ScreenWhatsFlowChat() {
 }
 
 /* =========================================================================
-   SCREEN 6: WHATSFLOW EMPLOYEE VIEW — TODAY'S LEADS & FAST DISPATCH
+   SCREEN 6: KINFLOW EMPLOYEE VIEW — TODAY'S LEADS & FAST DISPATCH
    ========================================================================= */
 export function ScreenEmployeeApp() {
   return (
@@ -516,10 +512,10 @@ export function ScreenEmployeeApp() {
           <span>Budget: ₹2.85 Cr &bull; Requested floorplan &amp; walkthrough</span>
         </div>
         <div style={{ display: 'flex', gap: '5px', marginTop: '6px' }}>
-          <button style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#25D366', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
+          <button tabIndex={-1} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#25D366', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
             <BsWhatsapp size={8} /> WhatsApp
           </button>
-          <button style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#EFF6FF', color: '#2563EB', border: '0.5px solid #BFDBFE', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
+          <button tabIndex={-1} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#EFF6FF', color: '#2563EB', border: '0.5px solid #BFDBFE', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
             <BsTelephoneFill size={7} /> Call Lead
           </button>
         </div>
@@ -541,10 +537,10 @@ export function ScreenEmployeeApp() {
           <span>Budget: ₹85K/mo &bull; Site visit scheduled for Saturday 4 PM</span>
         </div>
         <div style={{ display: 'flex', gap: '5px', marginTop: '6px' }}>
-          <button style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#25D366', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
+          <button tabIndex={-1} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#25D366', color: '#fff', border: 'none', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
             <BsWhatsapp size={8} /> WhatsApp
           </button>
-          <button style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#EFF6FF', color: '#2563EB', border: '0.5px solid #BFDBFE', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
+          <button tabIndex={-1} style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '3px', background: '#EFF6FF', color: '#2563EB', border: '0.5px solid #BFDBFE', borderRadius: '4px', padding: '3px 0', fontSize: '7px', fontWeight: 700, cursor: 'pointer' }}>
             <BsTelephoneFill size={7} /> Call Lead
           </button>
         </div>

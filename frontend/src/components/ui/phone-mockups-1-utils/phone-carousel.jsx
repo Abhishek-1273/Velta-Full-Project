@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useRef } from 'react'
-import { motion } from 'framer-motion'
+import { useState, useEffect, useRef } from 'react'
+import { m as motion } from 'framer-motion'
 import styles from './phone-carousel.module.css'
 
 // ── 9 FEATURE CARDS PER WHEEL (3 APPS × 3 CARDS WITH TITLE & SUBTITLE) ──
 const leftIconsByApp = [
-  // App 0: WhatsFlow (Lead CRM & WhatsApp Automation)
+  // App 0: KinFlow (Real-Estate CRM & WhatsApp Automation)
   [
     {
       id: 'wf-chat',
@@ -125,7 +125,7 @@ const leftIconsByApp = [
 ]
 
 const rightIconsByApp = [
-  // App 0: WhatsFlow
+  // App 0: KinFlow
   [
     {
       id: 'wf-growth',
@@ -243,83 +243,83 @@ const CARD_HEIGHT = 48
 export default function PhoneCarousel({ images }) {
   const [step, setStep] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
+  const [inView, setInView] = useState(true)
+  const containerRef = useRef(null)
   const autoRef = useRef(null)
   const activeScrollRef = useRef(null)
   const n = images.length
 
   const activeIndex = ((step % n) + n) % n
 
-  const startAuto = () => {
+  useEffect(() => {
+    const el = containerRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined
+    let visible = true
+    const sync = () => setInView(visible && !document.hidden)
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? true
+        sync()
+      },
+      { rootMargin: '120px 0px' }
+    )
+    io.observe(el)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      io.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
+
+  // Auto-rotate effect controlled by hover + viewport + tab visibility
+  useEffect(() => {
+    if (isHovered || !inView) {
+      clearInterval(autoRef.current)
+      return undefined
+    }
     clearInterval(autoRef.current)
     autoRef.current = setInterval(() => {
-      setStep(prev => prev + 1)
+      setStep((prev) => prev + 1)
     }, 4000)
-  }
-
-  // Auto-rotate effect controlled by hover status
-  useEffect(() => {
-    if (isHovered) {
-      clearInterval(autoRef.current)
-    } else {
-      startAuto()
-    }
     return () => clearInterval(autoRef.current)
-  }, [isHovered, step])
+  }, [isHovered, inView])
 
   const isDraggingRef = useRef(false)
   const startYRef = useRef(0)
   const scrollTopRef = useRef(0)
 
-  // Prevent parent window scroll when scrolling the active mobile screenshot, and reset scroll on slide change
+  // Reset scroll on slide change
   useEffect(() => {
     const el = activeScrollRef.current
     if (!el) return
-
     el.scrollTop = 0
-
-    const handleWheel = (e) => {
-      el.scrollTop += e.deltaY
-      e.preventDefault()
-    }
-
-    el.addEventListener('wheel', handleWheel, { passive: false })
-    return () => {
-      el.removeEventListener('wheel', handleWheel)
-    }
   }, [activeIndex])
 
-  // Fluid mouse drag-to-scroll on desktop
-  useEffect(() => {
-    const handleMouseUp = () => {
-      if (isDraggingRef.current) {
-        isDraggingRef.current = false
-        if (activeScrollRef.current) {
-          activeScrollRef.current.style.cursor = 'grab'
-        }
-      }
-    }
-
-    const handleMouseMove = (e) => {
-      if (!isDraggingRef.current || !activeScrollRef.current) return
-      e.preventDefault()
-      const deltaY = e.clientY - startYRef.current
-      activeScrollRef.current.scrollTop = scrollTopRef.current - deltaY
-    }
-
-    window.addEventListener('mouseup', handleMouseUp)
-    window.addEventListener('mousemove', handleMouseMove)
-    return () => {
-      window.removeEventListener('mouseup', handleMouseUp)
-      window.removeEventListener('mousemove', handleMouseMove)
-    }
-  }, [])
-
+  // Performant mouse drag-to-scroll on desktop (only listens during active drag)
   const handleMouseDown = (e) => {
     if (e.button !== 0 || !activeScrollRef.current) return
     isDraggingRef.current = true
     startYRef.current = e.clientY
     scrollTopRef.current = activeScrollRef.current.scrollTop
     activeScrollRef.current.style.cursor = 'grabbing'
+
+    const handleMouseMove = (moveEvt) => {
+      if (!isDraggingRef.current || !activeScrollRef.current) return
+      const deltaY = moveEvt.clientY - startYRef.current
+      activeScrollRef.current.scrollTop = scrollTopRef.current - deltaY
+    }
+
+    const handleMouseUp = () => {
+      isDraggingRef.current = false
+      if (activeScrollRef.current) {
+        activeScrollRef.current.style.cursor = 'grab'
+      }
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove, { passive: true })
+    window.addEventListener('mouseup', handleMouseUp)
   }
 
   const goTo = (targetIndex) => {
@@ -368,7 +368,7 @@ export default function PhoneCarousel({ images }) {
   const rightWheelRotation = -step * 120
 
   return (
-    <div className={styles.carouselContainer}>
+    <div ref={containerRef} className={styles.carouselContainer}>
       <div className={styles.stageOrbitLayout}>
 
         {/* ── LEFT ROTATING WHEEL (50% Full Semi-Circle + Circular Fading Tails) ── */}
@@ -376,16 +376,16 @@ export default function PhoneCarousel({ images }) {
           <svg className={styles.orbitSvg} viewBox="0 0 280 440" fill="none">
             <defs>
               <linearGradient id="fadeLeftTailTop" x1="100%" y1="0%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#d4af37" stopOpacity="0.65" />
-                <stop offset="80%" stopColor="#d4af37" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
+                <stop offset="40%" stopColor="#3b82f6" stopOpacity="0.65" />
+                <stop offset="80%" stopColor="#3b82f6" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="fadeLeftTailBottom" x1="100%" y1="0%" x2="0%" y2="0%">
-                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#d4af37" stopOpacity="0.65" />
-                <stop offset="80%" stopColor="#d4af37" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
+                <stop offset="40%" stopColor="#3b82f6" stopOpacity="0.65" />
+                <stop offset="80%" stopColor="#3b82f6" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -404,14 +404,14 @@ export default function PhoneCarousel({ images }) {
             {/* 50% Full Semi-Circle: 100% Solid & Fully Visible from Top to Bottom */}
             <path
               d="M 0 35 A 185 185 0 0 1 0 405"
-              stroke="#d4af37"
+              stroke="#3b82f6"
               strokeWidth="2"
               opacity="0.95"
             />
 
             {/* Golden Node Dots at Semicircle Ends */}
-            <circle cx="0" cy="35" r="4.5" fill="#d4af37" />
-            <circle cx="0" cy="405" r="4.5" fill="#d4af37" />
+            <circle cx="0" cy="35" r="4.5" fill="#3b82f6" />
+            <circle cx="0" cy="405" r="4.5" fill="#3b82f6" />
           </svg>
 
           {/* Full Rotating 9-Point Wheel (Rotates Clockwise around circle center) */}
@@ -501,9 +501,12 @@ export default function PhoneCarousel({ images }) {
                     {/* Punch-hole camera */}
                     <div className={styles.punchHole} />
 
-                    {/* Scrollable screen area */}
+                    {/* Drag-scrollable screen area without trapping main-page wheel inertia */}
                     <div
                       ref={isCenter ? activeScrollRef : null}
+                      tabIndex={isCenter ? 0 : undefined}
+                      role={isCenter ? 'region' : undefined}
+                      aria-label={isCenter ? `${img.alt} scrollable preview` : undefined}
                       className={styles.screenScroll}
                       style={{
                         overflowY: isCenter ? 'auto' : 'hidden',
@@ -516,6 +519,7 @@ export default function PhoneCarousel({ images }) {
                         alt={img.alt}
                         className={styles.screenImg}
                         draggable={false}
+                        loading={isCenter ? 'eager' : 'lazy'}
                         decoding="async"
                         style={{ pointerEvents: 'none' }}
                       />
@@ -561,16 +565,16 @@ export default function PhoneCarousel({ images }) {
           <svg className={styles.orbitSvg} viewBox="0 0 280 440" fill="none">
             <defs>
               <linearGradient id="fadeRightTailTop" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#d4af37" stopOpacity="0.65" />
-                <stop offset="80%" stopColor="#d4af37" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
+                <stop offset="40%" stopColor="#3b82f6" stopOpacity="0.65" />
+                <stop offset="80%" stopColor="#3b82f6" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
               </linearGradient>
               <linearGradient id="fadeRightTailBottom" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#d4af37" stopOpacity="0.95" />
-                <stop offset="40%" stopColor="#d4af37" stopOpacity="0.65" />
-                <stop offset="80%" stopColor="#d4af37" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="#d4af37" stopOpacity="0" />
+                <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.95" />
+                <stop offset="40%" stopColor="#3b82f6" stopOpacity="0.65" />
+                <stop offset="80%" stopColor="#3b82f6" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
               </linearGradient>
             </defs>
 
@@ -589,14 +593,14 @@ export default function PhoneCarousel({ images }) {
             {/* 50% Full Semi-Circle: 100% Solid & Fully Visible from Top to Bottom */}
             <path
               d="M 280 35 A 185 185 0 0 0 280 405"
-              stroke="#d4af37"
+              stroke="#3b82f6"
               strokeWidth="2"
               opacity="0.95"
             />
 
             {/* Golden Node Dots at Semicircle Ends */}
-            <circle cx="280" cy="35" r="4.5" fill="#d4af37" />
-            <circle cx="280" cy="405" r="4.5" fill="#d4af37" />
+            <circle cx="280" cy="35" r="4.5" fill="#3b82f6" />
+            <circle cx="280" cy="405" r="4.5" fill="#3b82f6" />
           </svg>
 
           {/* Full Rotating 9-Point Wheel (Rotates Anti-Clockwise around circle center) */}

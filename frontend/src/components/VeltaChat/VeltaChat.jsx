@@ -4,12 +4,12 @@ import { getVeltaResponse } from './veltaKnowledge'
 import styles from './VeltaChat.module.css'
 
 const quickQuestions = [
-  "What is WhatsFlow?",
+  "What is PropVia?",
   "Custom software & CRMs",
   "Website Development",
   "Mobile Applications",
   "Performance Marketing",
-  "Content Studio",
+  "Content Marketing",
 ]
 
 function renderFormattedContent(text) {
@@ -72,12 +72,38 @@ export default function VeltaChat() {
   const [unread, setUnread] = useState(1)
   const bottomRef = useRef(null)
   const inputRef = useRef(null)
+  const fabRef = useRef(null)
+  const focusTimerRef = useRef(0)
+  const replyTimerRef = useRef(0)
+
+  useEffect(() => () => {
+    window.clearTimeout(focusTimerRef.current)
+    window.clearTimeout(replyTimerRef.current)
+  }, [])
 
   useEffect(() => {
     if (open) {
       setUnread(0)
-      setTimeout(() => inputRef.current?.focus(), 100)
+      window.clearTimeout(focusTimerRef.current)
+      focusTimerRef.current = window.setTimeout(() => inputRef.current?.focus(), 100)
     }
+  }, [open])
+
+  // Escape closes the chat
+  useEffect(() => {
+    if (!open) return undefined
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open])
+
+  // The launcher unmounts while the chat is open, so return focus to it once it is back
+  const wasOpenRef = useRef(false)
+  useEffect(() => {
+    if (!open && wasOpenRef.current) fabRef.current?.focus()
+    wasOpenRef.current = open
   }, [open])
 
   useEffect(() => {
@@ -95,7 +121,8 @@ export default function VeltaChat() {
     setLoading(true)
 
     // Role-based instant intelligence with a natural micro-delay for realistic conversational UX
-    setTimeout(() => {
+    window.clearTimeout(replyTimerRef.current)
+    replyTimerRef.current = window.setTimeout(() => {
       const reply = getVeltaResponse(text)
       setMessages((prev) => [...prev, { role: 'assistant', content: reply }])
       setLoading(false)
@@ -124,11 +151,11 @@ export default function VeltaChat() {
   return (
     <div className={styles.wrapper}>
       {open && (
-        <div className={styles.window}>
+        <div className={styles.window} role="dialog" aria-label="VeltaZ AI assistant">
           <div className={styles.header}>
             <div className={styles.headerLeft}>
               <div className={styles.avatar}>
-                <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} />
+                <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} loading="lazy" decoding="async" />
               </div>
               <div>
                 <div className={styles.headerName}>VeltaZ AI</div>
@@ -138,15 +165,15 @@ export default function VeltaChat() {
                 </div>
               </div>
             </div>
-            <button className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
+            <button type="button" className={styles.closeBtn} onClick={() => setOpen(false)} aria-label="Close chat">✕</button>
           </div>
 
-          <div className={styles.messages}>
+          <div className={styles.messages} role="log" aria-live="polite" aria-label="Conversation">
             {messages.map((m, i) => (
               <div key={i} className={`${styles.msg} ${m.role === 'user' ? styles.msgUser : styles.msgBot}`}>
                 {m.role === 'assistant' && (
                   <div className={styles.msgAvatar}>
-                    <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} />
+                    <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} loading="lazy" decoding="async" />
                   </div>
                 )}
                 <div className={styles.msgBubble}>
@@ -158,7 +185,7 @@ export default function VeltaChat() {
             {loading && (
               <div className={`${styles.msg} ${styles.msgBot}`}>
                 <div className={styles.msgAvatar}>
-                  <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} />
+                  <img src="/logo/logo-white.png" alt="VeltaZ AI Logo" className={styles.avatarImg} loading="lazy" decoding="async" />
                 </div>
                 <div className={styles.msgBubble}>
                   <div className={styles.typing}><span /><span /><span /></div>
@@ -188,12 +215,14 @@ export default function VeltaChat() {
               ref={inputRef}
               className={styles.input}
               placeholder="Ask anything about VeltaZ..."
+              aria-label="Ask a question about VeltaZ"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKey}
               rows={1}
             />
             <button
+              type="button"
               className={`${styles.sendBtn} ${!input.trim() || loading ? styles.sendDisabled : ''}`}
               onClick={handleSend}
               disabled={!input.trim() || loading}
@@ -209,8 +238,8 @@ export default function VeltaChat() {
       )}
 
       {!open && (
-        <button className={styles.fab} onClick={() => setOpen(true)} aria-label="Open VeltaZ Assistant">
-          <img src="/logo/logo-black.png" alt="VeltaZ AI" className={styles.fabIcon} />
+        <button ref={fabRef} type="button" className={styles.fab} onClick={() => setOpen(true)} aria-label={unread > 0 ? `Open VeltaZ Assistant, ${unread} new message` : 'Open VeltaZ Assistant'} aria-haspopup="dialog">
+          <img src="/logo/logo-black.png" alt="" className={styles.fabIcon} loading="lazy" decoding="async" />
           {unread > 0 && <span className={styles.badge}>{unread}</span>}
         </button>
       )}

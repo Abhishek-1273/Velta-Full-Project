@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import styles from './PendulumHero.module.css'
 
 const DEFAULT_SERVICES = [
@@ -9,15 +9,24 @@ const DEFAULT_SERVICES = [
   'CUSTOM<br>SOFTWARE?'
 ]
 
+function renderMultilineLabel(text) {
+  const parts = String(text).split(/<br\s*\/?>/i)
+  return parts.map((part, idx) => (
+    <Fragment key={`${part}-${idx}`}>
+      {idx > 0 && <br />}
+      {part}
+    </Fragment>
+  ))
+}
+
 export default function PendulumHero({ services = DEFAULT_SERVICES }) {
+  const [serviceIndex, setServiceIndex] = useState(0)
   const stageRef = useRef(null)
   const rigRef = useRef(null)
   const tileRef = useRef(null)
   const revealRef = useRef(null)
   const headlineRef = useRef(null)
   const baseMessageRef = useRef(null)
-
-  const [currentIndex, setCurrentIndex] = useState(0)
 
   useEffect(() => {
     const stage = stageRef.current
@@ -34,7 +43,6 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
     let elapsed = 0
     let last = 0
     let width = 0
-    let height = 0
     let textWidth = 380
     let textHeight = 90
     let deltaYTop = 95
@@ -43,6 +51,7 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
     let serviceIndex = 0
     let lastHalf = -1
     let animId = null
+    let inView = true
 
     const measure = () => {
       if (!stage || !headline) return
@@ -50,7 +59,6 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
       const box = headline.getBoundingClientRect()
 
       width = stageBounds.width || 640
-      height = stageBounds.height || 380
       textWidth = box.width || 380
       textHeight = box.height || 90
 
@@ -76,12 +84,21 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
 
     const showNext = () => {
       serviceIndex = (serviceIndex + 1) % services.length
-      baseMessage.innerHTML = services[serviceIndex]
-      setCurrentIndex(serviceIndex)
+      setServiceIndex(serviceIndex)
+    }
+
+    const stopLoop = () => {
+      if (animId) {
+        cancelAnimationFrame(animId)
+        animId = null
+      }
     }
 
     const animate = (now) => {
-      if (last && !document.hidden) elapsed += Math.min(now - last, 64)
+      animId = null
+      if (!inView || document.hidden) return
+
+      if (last) elapsed += Math.min(now - last, 64)
       last = now
 
       const phase = (elapsed / SWING_MS) * Math.PI * 2
@@ -109,32 +126,59 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
       animId = requestAnimationFrame(animate)
     }
 
+    const startLoop = () => {
+      if (reduced || !inView || document.hidden || animId) return
+      last = 0
+      animId = requestAnimationFrame(animate)
+    }
+
     const start = () => {
       measure()
       if (reduced) {
         rig.style.transform = 'rotate(0deg)'
         return
       }
-      last = 0
-      animId = requestAnimationFrame(animate)
+      startLoop()
     }
 
     const ro = new ResizeObserver(measure)
     ro.observe(stage)
+    ro.observe(headline)
+
+    const io = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? true
+            if (inView) startLoop()
+            else stopLoop()
+          },
+          { rootMargin: '150px 0px' }
+        )
+      : null
+    io?.observe(stage)
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) stopLoop()
+      else startLoop()
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+
     if (document.fonts) {
       document.fonts.ready.then(measure).catch(() => { })
     }
     start()
 
     return () => {
-      if (animId) cancelAnimationFrame(animId)
+      stopLoop()
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      io?.disconnect()
       ro.disconnect()
     }
   }, [services])
 
   return (
     <div className={styles.wrapper}>
-      <main className={styles.stage} ref={stageRef} aria-label="Interactive Pendulum Showcase">
+      <div className={styles.stage} ref={stageRef} aria-label="Interactive Pendulum Showcase">
         {/* Pill Container (Solid luxury pill, cord suspended underneath) */}
         <div className={styles.pillContainer}>
           <div className={styles.eyebrowPill}>
@@ -159,19 +203,18 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
 
         {/* Headline with Steacode Reveal Architecture */}
         <div className={styles.headline} ref={headlineRef}>
-          <div
-            className={styles.message}
-            ref={baseMessageRef}
-            dangerouslySetInnerHTML={{ __html: services[0] }}
-          />
+          <div className={styles.message} ref={baseMessageRef}>
+            {renderMultilineLabel(services[serviceIndex] ?? services[0])}
+          </div>
           <div className={styles.messageReveal} ref={revealRef} aria-hidden="true">
-            <div
-              className={`${styles.message} ${styles.messageTalk}`}
-              dangerouslySetInnerHTML={{ __html: "LET'S<br>TALK!" }}
-            />
+            <div className={`${styles.message} ${styles.messageTalk}`}>
+              LET&apos;S
+              <br />
+              TALK!
+            </div>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }

@@ -1,28 +1,42 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import styles from './ScrollToTop.module.css'
 
 export default function ScrollToTop() {
   const [visible, setVisible] = useState(false)
+  const visibleRef = useRef(false)
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 240) {
-        setVisible(true)
-      } else {
-        setVisible(false)
+    let rafId = 0
+    const check = () => {
+      rafId = 0
+      const next = window.scrollY > 240
+      if (visibleRef.current !== next) {
+        visibleRef.current = next
+        setVisible(next)
       }
+    }
+    const handleScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(check)
     }
 
     window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
+    check()
 
-    return () => window.removeEventListener('scroll', handleScroll)
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', handleScroll)
+    }
   }, [])
 
   const scrollToTop = () => {
+    const activeLenis = typeof window !== 'undefined' ? window.__veltaLenis : null
+    if (activeLenis) {
+      activeLenis.scrollTo(0)
+      return
+    }
     window.scrollTo({
       top: 0,
-      behavior: 'smooth'
+      behavior: 'smooth',
     })
   }
 

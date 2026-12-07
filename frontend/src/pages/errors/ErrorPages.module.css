@@ -1,0 +1,45 @@
+.errorContainer {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+.errorCode {
+  font-family: var(--font-head);
+  font-size: clamp(4rem, 10vw, 6rem);
+  font-weight: 800;
+  margin: 0;
+  opacity: 0.12;
+  line-height: 1;
+  color: var(--text);
+}
+
+.errorTitle {
+  font-family: var(--font-head);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 700;
+  margin: 1rem 0 0.5rem;
+  color: var(--text);
+}
+
+.errorDesc {
+  color: var(--text2);
+  max-width: 440px;
+  line-height: 1.6;
+  font-size: 15px;
+  margin: 0 auto;
+}
+
+.errorActions {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}

@@ -1,25 +1,5 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
-  ],
   "headers": [
-    {
-      "source": "/index.html",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "no-cache, no-store, must-revalidate, max-age=0"
-        },
-        {
-          "key": "Pragma",
-          "value": "no-cache"
-        },
-        {
-          "key": "Expires",
-          "value": "0"
-        }
-      ]
-    },
     {
       "source": "/(.*)",
       "headers": [
@@ -30,6 +10,27 @@
         {
           "key": "X-Frame-Options",
           "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' https:; connect-src 'self' https:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+        }
+      ]
+    },
+    {
+      "source": "/index.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate, max-age=0"
         }
       ]
     },
@@ -41,6 +42,249 @@
           "value": "public, max-age=31536000, immutable"
         }
       ]
+    },
+    {
+      "source": "/(images|logo|content)/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
+        }
+      ]
+    }
+  ],
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/career",
+      "destination": "/careers",
+      "permanent": true
+    },
+    {
+      "source": "/jobs",
+      "destination": "/careers",
+      "permanent": true
+    },
+    {
+      "source": "/hiring",
+      "destination": "/careers",
+      "permanent": true
+    },
+    {
+      "source": "/case-study",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/products",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/kinflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/whatsflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/deck-demo",
+      "destination": "/case-studies",
+      "permanent": true
+    },
+    {
+      "source": "/card-preview",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/card-playground",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/credit-card",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/card-lab",
+      "destination": "/contact",
+      "permanent": true
+    },
+    {
+      "source": "/products/whatsflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/products/kinflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/products/propvia",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/products/docket14",
+      "destination": "/docket14",
+      "permanent": true
+    },
+    {
+      "source": "/products/kin-property",
+      "destination": "/kin-property",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/whatsflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/kinflow",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/propvia",
+      "destination": "/propvia",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/docket14",
+      "destination": "/docket14",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/kin-property",
+      "destination": "/kin-property",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/kin-property-management",
+      "destination": "/kin-property",
+      "permanent": true
+    },
+    {
+      "source": "/case-studies/content-studio",
+      "destination": "/content",
+      "permanent": true
+    },
+    {
+      "source": "/web-development",
+      "destination": "/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/software-development",
+      "destination": "/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/cross-platform-apps",
+      "destination": "/mobile-app-development",
+      "permanent": true
+    },
+    {
+      "source": "/seo-blogging-gbp",
+      "destination": "/seo-blogging-google-business-profile",
+      "permanent": true
+    },
+    {
+      "source": "/automations",
+      "destination": "/automation-systems",
+      "permanent": true
+    },
+    {
+      "source": "/paid-campaigns",
+      "destination": "/performance-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/digital-marketing",
+      "destination": "/performance-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/services/website-development",
+      "destination": "/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/web-development",
+      "destination": "/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/software-development",
+      "destination": "/website-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/seo-blogging-google-business-profile",
+      "destination": "/seo-blogging-google-business-profile",
+      "permanent": true
+    },
+    {
+      "source": "/services/seo-blogging-gbp",
+      "destination": "/seo-blogging-google-business-profile",
+      "permanent": true
+    },
+    {
+      "source": "/services/mobile-app-development",
+      "destination": "/mobile-app-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/cross-platform-apps",
+      "destination": "/mobile-app-development",
+      "permanent": true
+    },
+    {
+      "source": "/services/performance-marketing",
+      "destination": "/performance-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/services/paid-campaigns",
+      "destination": "/performance-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/services/automation-systems",
+      "destination": "/automation-systems",
+      "permanent": true
+    },
+    {
+      "source": "/services/automations",
+      "destination": "/automation-systems",
+      "permanent": true
+    },
+    {
+      "source": "/services/digital-marketing",
+      "destination": "/performance-marketing",
+      "permanent": true
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy-policy",
+      "permanent": true
+    },
+    {
+      "source": "/terms-and-conditions",
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/admin/login",
+      "destination": "/admin",
+      "permanent": true
     }
   ]
 }

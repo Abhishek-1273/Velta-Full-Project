@@ -1,0 +1,264 @@
+/* Full-bleed sticky scroll-driven 3D Ring-to-Drum role showcase */
+.runway {
+  position: relative;
+  width: 100%;
+  margin-top: clamp(12px, 2vw, 24px);
+}
+
+.stickyStage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  padding-top: clamp(76px, 10vh, 92px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  color: var(--text);
+  overflow: hidden;
+  user-select: none;
+}
+
+.stageFrame {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 440px;
+  outline: none;
+}
+
+.stageFrame:has(.wheelOrigin:focus-visible) {
+  box-shadow: inset 0 0 0 2px rgba(var(--accent-rgb), 0.35);
+}
+
+.wheelOrigin {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform-style: preserve-3d;
+  outline: none;
+}
+
+.cardSlot {
+  position: absolute;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  cursor: pointer;
+}
+
+.cardFace {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.38);
+}
+
+.cardFaceActive {
+  box-shadow: 0 24px 52px -18px rgba(0, 0, 0, 0.48);
+}
+
+.cardImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Ring Center Title */
+.centerRingLabel {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  padding: 0 24px;
+  font-family: var(--font-head);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+/* Left Front Title beside open drum */
+.frontTitleSlot {
+  pointer-events: none;
+  position: absolute;
+  top: 50%;
+  left: clamp(28px, 5vw, 84px);
+  transform: translateY(-50%);
+  max-width: 27%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  opacity: 0;
+  z-index: 4;
+}
+
+.frontRoleName {
+  font-family: var(--font-head);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--text);
+}
+
+.frontRoleMeta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.frontApplyBtn {
+  pointer-events: none;
+  margin-top: 10px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid #1d4ed8;
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  color: #ffffff;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.frontApplyBtnReady {
+  pointer-events: auto;
+}
+
+.frontApplyBtn:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 12px 26px -6px rgba(37, 99, 235, 0.55);
+}
+
+.frontApplyBtn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.frontApplyBtnArrow {
+  width: 13px;
+  height: 13px;
+  transition: transform 0.22s ease;
+}
+
+.frontApplyBtn:hover .frontApplyBtnArrow {
+  transform: translate(2px, -2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frontApplyBtn,
+  .frontApplyBtnArrow {
+    transition: none;
+  }
+
+  .frontApplyBtn:hover,
+  .frontApplyBtn:hover .frontApplyBtnArrow {
+    transform: none;
+  }
+}
+
+/* Right-hand Clickable Index List */
+.indexList {
+  position: absolute;
+  top: 7.5%;
+  right: clamp(20px, 3%, 44px);
+  margin: 0;
+  padding: 6px 0;
+  list-style: none;
+  text-align: right;
+  line-height: 1.85;
+  z-index: 4;
+  max-height: 85%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.indexList::-webkit-scrollbar {
+  display: none;
+}
+
+.indexBtn {
+  background: transparent;
+  border: none;
+  padding: 6px 0;
+  margin-block: -6px;
+  font-family: var(--font-body);
+  font-size: inherit;
+  font-weight: 400;
+  color: var(--muted);
+  cursor: pointer;
+  text-align: right;
+  transition: color 0.18s ease;
+}
+
+.indexBtn:hover {
+  color: var(--text);
+}
+
+.indexBtnActive {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .wheelOrigin {
+    top: 40%;
+  }
+
+  .centerRingLabel {
+    padding-bottom: 20vh;
+  }
+
+  .frontTitleSlot {
+    top: auto;
+    bottom: clamp(28px, 6.5vh, 64px);
+    left: 50%;
+    right: auto;
+    width: min(80vw, 320px);
+    max-width: calc(100% - 110px);
+    transform: translateX(-50%);
+    text-align: center;
+    align-items: center;
+  }
+
+  .frontApplyBtn {
+    align-self: center;
+    height: 40px;
+    padding: 0 20px;
+    font-size: 13.5px;
+    margin-top: 6px;
+  }
+
+  .indexList {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .frontRoleName {
+    font-size: 20px;
+  }
+}

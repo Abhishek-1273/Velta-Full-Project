@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
+import { useState, useRef, useEffect, forwardRef, useImperativeHandle } from 'react'
 import { FaChevronDown, FaCheck } from 'react-icons/fa'
 import styles from './CustomSelect.module.css'
 
@@ -11,7 +11,9 @@ const CustomSelect = forwardRef(function CustomSelect({
   options = [],
   error = false,
   required = false,
+  compact = false,
   className = '',
+  'aria-label': ariaLabel,
   'aria-describedby': ariaDescribedBy,
 }, ref) {
   const [isOpen, setIsOpen] = useState(false)
@@ -75,35 +77,43 @@ const CustomSelect = forwardRef(function CustomSelect({
   }
 
   return (
-    <div className={styles.wrapper} ref={containerRef}>
+    <div className={`${styles.wrapper} ${compact ? styles.wrapperCompact : ''}`} ref={containerRef}>
       <button
         ref={triggerRef}
         type="button"
         id={id}
         name={name}
-        className={`${styles.trigger} ${isOpen ? styles.triggerOpen : ''} ${error ? styles.triggerError : ''} ${className}`}
+        className={`${styles.trigger} ${compact ? styles.triggerCompact : ''} ${isOpen ? styles.triggerOpen : ''} ${error ? styles.triggerError : ''} ${className}`}
         onClick={() => setIsOpen(prev => !prev)}
         onKeyDown={handleKeyDown}
+        aria-label={ariaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-required={required || undefined}
-        aria-invalid={!!error}
         aria-describedby={ariaDescribedBy}
       >
-        <span className={value ? styles.valueText : styles.placeholderText}>
+        <span className={value ? styles.valueText : `${styles.placeholderText} ${compact ? styles.placeholderCompact : ''}`}>
           {value || placeholder}
         </span>
         <FaChevronDown className={`${styles.chevron} ${isOpen ? styles.chevronOpen : ''}`} />
       </button>
 
       {isOpen && (
-        <div className={styles.dropdown} role="listbox" tabIndex={-1}>
+        <div
+          className={`${styles.dropdown} ${compact ? styles.dropdownCompact : ''}`}
+          role="listbox"
+          aria-required={required || undefined}
+          aria-invalid={error || undefined}
+          tabIndex={-1}
+          data-lenis-prevent
+        >
           {placeholder && (
             <div
-              className={`${styles.option} ${!value ? styles.optionSelected : ''}`}
+              className={`${styles.option} ${compact ? styles.optionCompact : ''} ${!value ? styles.optionSelected : ''}`}
               role="option"
               aria-selected={!value}
               onClick={() => selectOption('')}
+              tabIndex={-1}
+              onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectOption('') } }}
             >
               <span className={styles.optionLabel}>{placeholder}</span>
               {!value && <FaCheck className={styles.checkIcon} />}
@@ -114,10 +124,12 @@ const CustomSelect = forwardRef(function CustomSelect({
             return (
               <div
                 key={opt}
-                className={`${styles.option} ${isSelected ? styles.optionSelected : ''}`}
+                className={`${styles.option} ${compact ? styles.optionCompact : ''} ${isSelected ? styles.optionSelected : ''}`}
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => selectOption(opt)}
+                tabIndex={-1}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectOption(opt) } }}
               >
                 <span className={styles.optionLabel}>{opt}</span>
                 {isSelected && <FaCheck className={styles.checkIcon} />}

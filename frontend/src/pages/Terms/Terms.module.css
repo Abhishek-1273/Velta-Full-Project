@@ -2,9 +2,10 @@
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  min-height: 100svh;
   position: relative;
   overflow-x: hidden;
-  padding: 120px 0 90px;
+  padding: var(--hero-pt) 0 90px;
 }
 
 .container {
@@ -15,29 +16,17 @@
   z-index: 2;
 }
 
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(223, 168, 64, 0.08);
-  border: 1px solid rgba(223, 168, 64, 0.25);
-  color: var(--accent, #dfa840);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  margin-bottom: 20px;
+.eyebrow {
+  margin-bottom: 16px;
 }
 
 .title {
   font-family: var(--font-head);
-  font-size: clamp(32px, 5vw, 48px);
+  font-size: var(--h1-inner, clamp(32px, 4.3vw, 58px));
   font-weight: 800;
-  line-height: 1.15;
+  line-height: var(--h1-inner-lh, 1.12);
   color: var(--text);
-  letter-spacing: -0.02em;
+  letter-spacing: var(--h1-inner-ls, -0.03em);
   margin-bottom: 12px;
 }
 
@@ -80,7 +69,7 @@
   width: 4px;
   height: 18px;
   border-radius: 2px;
-  background: var(--accent, #dfa840);
+  background: var(--accent, #3b82f6);
 }
 
 .text {
@@ -108,14 +97,14 @@
 }
 
 .bullet {
-  color: var(--accent, #dfa840);
+  color: var(--accent, #3b82f6);
   font-weight: bold;
   font-size: 18px;
   line-height: 1.2;
 }
 
 .link {
-  color: var(--accent, #dfa840);
+  color: var(--accent, #3b82f6);
   text-decoration: underline;
   transition: opacity 0.2s;
 }
@@ -131,7 +120,7 @@
   width: 450px;
   height: 450px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(223, 168, 64, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
   filter: blur(60px);
   pointer-events: none;
 }

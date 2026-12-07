@@ -1,5 +1,4 @@
 /* ── VeltaZ 3D Flick Card: Horizontal Titanium Obsidian Executive Pass ── */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800;900&family=Space+Mono:wght@700&display=swap');
 
 .root {
   position: relative;
@@ -10,7 +9,7 @@
   -webkit-user-select: none;
   border-radius: 18px;
   outline: none;
-  perspective: 1200px;
+  perspective: 1050px;
   touch-action: pan-y;
   cursor: grab;
   margin: 0 auto 20px auto;
@@ -21,7 +20,7 @@
 }
 
 .root:focus-visible {
-  outline: 2px solid var(--accent, #dfa840);
+  outline: 2px solid var(--accent, #3b82f6);
   outline-offset: 4px;
 }
 
@@ -34,7 +33,7 @@
   bottom: -18px;
   height: 20px;
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, rgba(223, 168, 64, 0.22) 40%, transparent 75%);
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.8) 0%, rgba(59, 130, 246, 0.22) 40%, transparent 75%);
   filter: blur(8px);
   will-change: transform, opacity;
   z-index: 0;
@@ -59,6 +58,32 @@
   -webkit-transform-style: preserve-3d;
   will-change: transform;
   transform-origin: center center;
+}
+
+/* Solid machined metallic slab slices visible along card edge during 3D tilt/flip */
+.coreSlice {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #1e293b 0%, #3b82f6 35%, #0f172a 70%, #60a5fa 100%);
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.9);
+  backface-visibility: visible;
+  -webkit-backface-visibility: visible;
+  z-index: 2;
+}
+
+/* Interactive cursor-tracking specular spotlight glare */
+.glareOverlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  mix-blend-mode: screen;
+  z-index: 9;
 }
 
 /* Faces: Razor-sharp vector rendering with zero blur */
@@ -87,10 +112,37 @@
   z-index: 10;
 }
 
-/* Base Titanium Obsidian Surface with Subtle Hairline Sheen */
-.styleObsidian {
-  background: radial-gradient(circle at 22% 16%, #282a36 0%, #12131b 52%, #08090d 100%);
-  border: 1.5px solid rgba(223, 168, 64, 0.45);
+/* Base Titanium Obsidian Surface with Brushed Anisotropic Metallic Sheen */
+.styleTitanium {
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.014) 0px,
+      rgba(255, 255, 255, 0.014) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    radial-gradient(circle at 22% 16%, #1f273a 0%, #0d1018 52%, #06070a 100%);
+  border: 1.5px solid rgba(96, 165, 250, 0.48);
+  box-shadow:
+    0 24px 55px rgba(0, 0, 0, 0.62),
+    0 0 28px rgba(59, 130, 246, 0.18),
+    inset 0 1px 1px rgba(255, 255, 255, 0.24),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.7);
+}
+
+.styleGlass {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.88) 0%, rgba(30, 58, 138, 0.45) 50%, rgba(15, 23, 42, 0.92) 100%);
+  border: 1.5px solid rgba(96, 165, 250, 0.5);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 0 32px rgba(59, 130, 246, 0.25);
+}
+
+.styleSlate {
+  background: linear-gradient(180deg, #13151f 0%, #0a0b10 100%);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5), 0 0 18px rgba(59, 130, 246, 0.08);
 }
 
 /* Metallic Inner Frame with Subtle Gold Rim Reflection */
@@ -98,7 +150,7 @@
   position: absolute;
   inset: 7px;
   border-radius: 12px;
-  border: 1px solid rgba(223, 168, 64, 0.22);
+  border: 1px solid rgba(59, 130, 246, 0.22);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
   pointer-events: none;
   z-index: 1;
@@ -133,7 +185,7 @@
       transparent 0%,
       rgba(255, 255, 255, 0.04) 25%,
       rgba(255, 255, 255, 0.22) 50%,
-      rgba(223, 168, 64, 0.28) 75%,
+      rgba(59, 130, 246, 0.28) 75%,
       transparent 100%);
   opacity: 0;
 }
@@ -167,19 +219,20 @@
   height: auto;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 0 25px rgba(223, 168, 64, 0.4));
+  filter: drop-shadow(0 0 25px rgba(59, 130, 246, 0.4));
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
 }
 
-/* 1. Header */
+/* Header */
 .frontHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
   position: relative;
   z-index: 2;
+  transform: translate3d(calc(var(--px, 0) * 3px), calc(var(--py, 0) * 2.5px), 0);
 }
 
 .brandGroup {
@@ -193,7 +246,7 @@
   height: 26px;
   border-radius: 50%;
   background: #0b0c10;
-  border: 1.5px solid rgba(223, 168, 64, 0.7);
+  border: 1.5px solid rgba(59, 130, 246, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -220,7 +273,7 @@
   pointer-events: none;
   user-select: none;
   -webkit-user-drag: none;
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
+  filter: brightness(0) invert(1) drop-shadow(0 1px 2px rgba(0, 0, 0, 0.95));
 }
 
 .brandFallbackText {
@@ -228,7 +281,7 @@
   font-size: 15.5px;
   font-weight: 800;
   letter-spacing: 0.22em;
-  color: #fae29c;
+  color: #f8fafc;
   text-transform: uppercase;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
@@ -240,12 +293,13 @@
 }
 
 .nfcIcon {
-  color: rgba(223, 168, 64, 0.95);
+  color: rgba(241, 245, 249, 0.85);
   font-size: 19px;
   transform: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8));
 }
 
-/* 2. Chip Row: Brushed Gold EMV Chip on Left, White Gold Stamped Tier Badge on Right */
+/* Chip Row: Brushed Gold EMV Chip on Left, White Gold Stamped Tier Badge on Right */
 .frontChipRow {
   display: flex;
   align-items: center;
@@ -253,7 +307,7 @@
   margin-top: 14px;
   position: relative;
   z-index: 10;
-  transform: translateZ(2px);
+  transform: translate3d(calc(var(--px, 0) * 5px), calc(var(--py, 0) * 4px), 0);
 }
 
 .tierStamp {
@@ -266,17 +320,17 @@
   padding: 4px 9px;
   border-radius: 4px;
   background: #0d0f16;
-  border: 1.2px solid #ecdcb9;
+  border: 1.2px solid rgba(59, 130, 246, 0.4);
   box-shadow:
     inset 0 1px 1.5px rgba(255, 255, 255, 0.25),
     0 4px 12px rgba(0, 0, 0, 0.8);
 }
 
 .tierStar {
-  color: #ecdcb9;
+  color: #60a5fa;
   font-size: 8px;
   line-height: 1;
-  filter: drop-shadow(0 0 2px rgba(236, 220, 185, 0.5));
+  filter: drop-shadow(0 0 4px rgba(96, 165, 250, 0.6));
 }
 
 .tierLabel {
@@ -284,7 +338,7 @@
   font-size: 7.5px;
   font-weight: 800;
   letter-spacing: 0.16em;
-  color: #ecdcb9;
+  color: #e2e8f0;
   text-transform: uppercase;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
 }
@@ -293,13 +347,13 @@
   position: relative;
   width: 44px;
   height: 32px;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #fce08e 0%, #caa13c 35%, #8f6a15 70%, #d4af37 100%);
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 6px;
+  background: linear-gradient(135deg, #fce498 0%, #d4af37 28%, #aa820a 52%, #fef3c7 78%, #8c6204 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
   box-shadow:
-    inset 0 1px 2px rgba(255, 255, 255, 0.45),
-    inset 0 -1px 2px rgba(0, 0, 0, 0.6),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+    inset 0 1px 2px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 2px rgba(0, 0, 0, 0.45),
+    0 2px 8px rgba(0, 0, 0, 0.4);
   overflow: hidden;
   flex-shrink: 0;
 }
@@ -307,9 +361,9 @@
 .chipCenter {
   position: absolute;
   inset: 5px 8px;
-  border-radius: 2px;
-  border: 1px solid rgba(0, 0, 0, 0.35);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.3) 0%, transparent 100%);
+  border-radius: 3px;
+  border: 1px solid rgba(80, 50, 0, 0.45);
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(130, 85, 5, 0.25) 100%);
 }
 
 .chipLineH {
@@ -318,7 +372,7 @@
   left: 0;
   right: 0;
   height: 1px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(80, 50, 0, 0.45);
 }
 
 .chipLineV {
@@ -327,10 +381,10 @@
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(80, 50, 0, 0.45);
 }
 
-/* 3. Cardholder Name Block directly BELOW the Chip */
+/* Cardholder Name Block directly BELOW the Chip */
 .cardholderNameBlock {
   display: flex;
   flex-direction: column;
@@ -338,9 +392,10 @@
   margin-top: 12px;
   position: relative;
   z-index: 2;
+  transform: translate3d(calc(var(--px, 0) * 4px), calc(var(--py, 0) * 3px), 0);
 }
 
-/* 3. Lower Corporate Telemetry Row (Business Name, Jurisdiction/State, Email - pushed down) */
+/* Lower Corporate Telemetry Row (Business Name, Jurisdiction/State, Email - pushed down) */
 .frontTelemetryRow {
   display: grid;
   grid-template-columns: 1.15fr 1fr 1.35fr;
@@ -363,13 +418,13 @@
   text-align: right;
 }
 
-/* 5. Bottom Footer Bar: Laser-Etched Physical Card Markings */
+/* Bottom Footer Bar: Laser-Etched Physical Card Markings */
 .frontFooter {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-top: 8px;
-  border-top: 1px solid rgba(223, 168, 64, 0.2);
+  border-top: 1px solid rgba(59, 130, 246, 0.2);
   margin-top: 0;
   position: relative;
   z-index: 2;
@@ -387,12 +442,12 @@
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: rgba(223, 168, 64, 0.8);
+  color: rgba(59, 130, 246, 0.8);
   text-transform: uppercase;
 }
 
 .footerDot {
-  color: rgba(223, 168, 64, 0.4);
+  color: rgba(59, 130, 246, 0.4);
   font-size: 8px;
 }
 
@@ -410,7 +465,7 @@
   font-size: 7px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: rgba(223, 168, 64, 0.9);
+  color: rgba(59, 130, 246, 0.9);
   text-transform: uppercase;
 }
 
@@ -421,7 +476,7 @@
   font-family: 'Cinzel', serif;
   font-size: 20px;
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.15;
   white-space: nowrap;
@@ -434,9 +489,9 @@
 .engravedSubText {
   font-family: var(--font-head, 'Plus Jakarta Sans', sans-serif);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.08em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -446,8 +501,8 @@
 .engravedEmailText {
   font-family: var(--font-head, 'Plus Jakarta Sans', sans-serif);
   font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-weight: 700;
+  letter-spacing: 0.04em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -456,44 +511,49 @@
 
 .engravedMicroLabel {
   font-family: ui-monospace, "SF Mono", monospace;
-  font-size: 7px;
+  font-size: 7.5px;
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   margin-bottom: 2px;
   display: block;
-  color: #dfa840;
-  opacity: 0.9;
+  color: #94a3b8;
+  opacity: 0.95;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
 }
 
 /* Executive Roman Imperial Serif (Rolex / Patek Luxury Inscribed) */
 .fontCinzel {
-  font-family: 'Cinzel', serif !important;
-  letter-spacing: 0.12em !important;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.14em;
 }
 
 /* Executive Luxury Sans Typography */
 .fontExecutive {
-  font-family: var(--font-head, 'Plus Jakarta Sans', sans-serif) !important;
+  font-family: var(--font-head, 'Plus Jakarta Sans', sans-serif);
 }
 
-/* Authentic Razor-Sharp 3D Metal Laser Engraving / Deboss (Zero Blur) */
+/* Authentic Laser-Etched Razor Silver (Apple Card / Titanium Standard: 100% Crisp, Zero-Cut) */
 .finishLaserWhite {
-  color: #dbe3eb !important;
-  text-shadow:
-    0 -1px 0 #000000,
-    0 1px 0 rgba(255, 255, 255, 0.32) !important;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: geometricPrecision;
 }
 
+/* Sapphire Titanium Specific Crisp CNC Laser Inscription */
+.styleTitanium .finishLaserWhite {
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
 /* Subtle Placeholder Etching for Untouched Input States (Password Bullets & Hyphens) */
 .finishPlaceholder {
-  color: rgba(219, 227, 235, 0.38) !important;
-  text-shadow: none !important;
-  font-style: normal !important;
-  letter-spacing: 0.16em !important;
+  color: rgba(255, 255, 255, 0.3);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  font-style: normal;
+  letter-spacing: 0.16em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -573,10 +633,10 @@
 }
 
 .signaturePlaceholder {
-  color: #94a3b8 !important;
-  opacity: 0.55 !important;
-  font-style: normal !important;
-  letter-spacing: 0.16em !important;
+  color: #94a3b8;
+  opacity: 0.55;
+  font-style: normal;
+  letter-spacing: 0.16em;
 }
 
 .cvvBox {
@@ -608,7 +668,7 @@
 
 .backInfoBlock {
   background: rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(223, 168, 64, 0.3);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   border-radius: 8px;
   padding: 11px 13px;
   display: flex;
@@ -634,7 +694,7 @@
   font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-size: 7.5px;
   font-weight: 700;
-  color: #dfa840;
+  color: #3b82f6;
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -685,10 +745,10 @@
   background: #ffffff;
   padding: 4px;
   border-radius: 8px;
-  border: 1.5px solid rgba(223, 168, 64, 0.85);
+  border: 1.5px solid rgba(59, 130, 246, 0.85);
   box-shadow:
     0 6px 18px rgba(0, 0, 0, 0.65),
-    0 0 12px rgba(223, 168, 64, 0.25);
+    0 0 12px rgba(59, 130, 246, 0.25);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -709,8 +769,8 @@
   width: auto;
   padding: 1.5px 5.5px;
   border-radius: 3px;
-  background: rgba(223, 168, 64, 0.12);
-  border: 1px solid rgba(223, 168, 64, 0.45);
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.45);
   color: #fae29c;
   font-family: var(--font-head, "Plus Jakarta Sans", sans-serif);
   font-size: 6px;
@@ -722,7 +782,7 @@
   white-space: nowrap;
   box-shadow:
     0 2px 4px rgba(0, 0, 0, 0.35),
-    inset 0 1px 1px rgba(223, 168, 64, 0.2);
+    inset 0 1px 1px rgba(59, 130, 246, 0.2);
 }
 
 .scanBadgeWaIcon {
@@ -738,7 +798,7 @@
   font-size: 6.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  color: rgba(223, 168, 64, 0.7);
+  color: rgba(59, 130, 246, 0.7);
   text-align: right;
   text-transform: uppercase;
   white-space: nowrap;
@@ -824,12 +884,8 @@
     opacity: 0.07;
   }
 
-  .frontHeroSection {
-    margin: 26px 0 16px;
-  }
-
   .engravedHeroName {
-    font-size: 19px !important;
+    font-size: 19px;
     line-height: 1.25;
     white-space: normal;
     word-break: break-word;
@@ -868,7 +924,7 @@
 
   .frontFooter {
     padding-top: 8px;
-    border-top: 1px solid rgba(223, 168, 64, 0.2);
+    border-top: 1px solid rgba(59, 130, 246, 0.2);
   }
 
   .footerMicroText {

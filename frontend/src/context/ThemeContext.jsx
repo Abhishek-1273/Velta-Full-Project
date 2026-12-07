@@ -4,14 +4,22 @@ const ThemeContext = createContext()
 
 export function ThemeProvider({ children }) {
   const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('velta-theme')
-    if (saved) return saved
+    try {
+      const saved = localStorage.getItem('velta-theme')
+      if (saved) return saved
+    } catch {
+      // Safe fallback for restricted storage / private browsing
+    }
     return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   })
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    localStorage.setItem('velta-theme', theme)
+    try {
+      localStorage.setItem('velta-theme', theme)
+    } catch {
+      // Safe fallback for restricted storage / quota limits
+    }
   }, [theme])
 
   const toggle = (event) => {
@@ -49,7 +57,11 @@ export function ThemeProvider({ children }) {
     const transition = document.startViewTransition(() => {
       setTheme(nextTheme)
       document.documentElement.setAttribute('data-theme', nextTheme)
-      localStorage.setItem('velta-theme', nextTheme)
+      try {
+        localStorage.setItem('velta-theme', nextTheme)
+      } catch {
+        // Safe fallback for storage quota
+      }
     })
 
     transition.ready.then(() => {

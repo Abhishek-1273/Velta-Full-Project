@@ -1,18 +1,18 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
+import EyebrowPill from '../../components/ui/EyebrowPill/EyebrowPill.jsx'
 import styles from './Terms.module.css'
 
 export default function Terms() {
   useEffect(() => {
-    document.title = 'Terms of Service | VeltaZ — Digital Systems & Software'
     window.scrollTo(0, 0)
   }, [])
 
   return (
-    <main className={styles.page}>
+    <div className={styles.page}>
       <div className={styles.ambientBlob} />
       <div className={styles.container}>
-        <div className={styles.badge}>Legal Framework</div>
+        <EyebrowPill text="TERMS OF SERVICE · VELTAZ" className={styles.eyebrow} />
         <h1 className={styles.title}>Terms of Service</h1>
         <p className={styles.lastUpdated}>Last Updated: November 2026</p>
 
@@ -96,6 +96,6 @@ export default function Terms() {
           </section>
         </article>
       </div>
-    </main>
+    </div>
   )
 }

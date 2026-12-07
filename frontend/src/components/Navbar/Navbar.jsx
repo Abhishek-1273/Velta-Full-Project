@@ -28,7 +28,7 @@ const veltaServices = [
   },
   {
     to: '/content',
-    title: 'Content Studio & Social Media',
+    title: 'Content Marketing',
     desc: 'Reels, video creation & LinkedIn / Instagram branding',
     icon: <FaVideo />,
   },
@@ -52,26 +52,39 @@ export default function Navbar() {
   const [servicesOpen, setServicesOpen] = useState(false)
   const [mobileServicesOpen, setMobileServicesOpen] = useState(false)
   const dropdownTimerRef = useRef(null)
+  const scrolledRef = useRef(false)
+  const burgerRef = useRef(null)
   const location = useLocation()
 
   const isServicesActive = location.pathname.startsWith('/services') || ['/website-development', '/mobile-app-development', '/seo-blogging-google-business-profile', '/automation-systems', '/performance-marketing', '/content'].some(p => location.pathname === p || location.pathname.startsWith(p + '/'))
-  const isCaseStudy = location.pathname.startsWith('/case-studies') || location.pathname.startsWith('/products/') || ['/whatsflow', '/docket14', '/kin-property'].includes(location.pathname)
 
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0
+    const check = () => {
+      rafId = 0
       const threshold = location.pathname === '/' ? 260 : 40
-      setScrolled(window.scrollY > threshold)
+      const next = window.scrollY > threshold
+      if (scrolledRef.current !== next) {
+        scrolledRef.current = next
+        setScrolled(next)
+      }
+    }
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(check)
     }
     window.addEventListener('scroll', onScroll, { passive: true })
-    onScroll()
-    return () => window.removeEventListener('scroll', onScroll)
+    check()
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [location.pathname])
 
   useEffect(() => {
     setOpen(false)
     setServicesOpen(false)
     setMobileServicesOpen(false)
-  }, [location])
+  }, [location.pathname])
 
   useEffect(() => {
     if (open) {
@@ -93,6 +106,24 @@ export default function Navbar() {
     }
   }, [open])
 
+  // Escape closes the mobile drawer (focus returns to the burger) and the services dropdown
+  useEffect(() => {
+    if (!open && !servicesOpen) return undefined
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return
+      if (open) {
+        setOpen(false)
+        burgerRef.current?.focus()
+      }
+      setServicesOpen(false)
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [open, servicesOpen])
+
+  // Do not leave a pending close timer behind after unmount
+  useEffect(() => () => clearTimeout(dropdownTimerRef.current), [])
+
   const handleMouseEnter = () => {
     if (dropdownTimerRef.current) clearTimeout(dropdownTimerRef.current)
     setServicesOpen(true)
@@ -109,22 +140,21 @@ export default function Navbar() {
       <div
         className={`${styles.overlay} ${open ? styles.show : ''}`}
         onClick={() => setOpen(false)}
-        onTouchMove={(e) => {
-          if (e.cancelable) e.preventDefault()
-        }}
+        aria-hidden="true"
       />
 
       <header className={`${styles.navWrapper} ${scrolled ? styles.wrapperScrolled : ''}`}>
         <nav
+          aria-label="Primary"
           className={`${styles.capsuleNav} ${scrolled ? styles.capsuleScrolled : ''} ${open ? styles.menuOpen : ''}`}
         >
-          {/* LEFT: CIRCULAR WHITE LOGO BADGE (EXACT MATCH TO REFERENCE) */}
+          {/* Left: Circular brand logo badge */}
           <Link to="/" className={styles.capsuleLogoOrb} aria-label="VeltaZ Home">
-            <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.orbImg} />
+            <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.orbImg} width={32} height={32} />
           </Link>
 
           {/* CENTER: DESKTOP NAV LINKS / MOBILE DRAWER */}
-          <ul className={`${styles.links} ${open ? styles.open : ''}`}>
+          <ul id="primary-navigation" className={`${styles.links} ${open ? styles.open : ''}`}>
             {/* MOBILE DRAWER HEADER */}
             <li className={styles.mobileDrawerHeader}>
               <Link to="/" className={styles.mobileLogoLink} onClick={() => setOpen(false)} aria-label="VeltaZ Home">
@@ -149,6 +179,7 @@ export default function Navbar() {
                 to="/"
                 onClick={() => setOpen(false)}
                 className={`${styles.link} ${location.pathname === '/' ? styles.active : ''}`}
+                aria-current={location.pathname === '/' ? 'page' : undefined}
               >
                 Home
               </Link>
@@ -159,13 +190,17 @@ export default function Navbar() {
               className={styles.dropdownParent}
               onMouseEnter={handleMouseEnter}
               onMouseLeave={handleMouseLeave}
+              onFocus={handleMouseEnter}
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) handleMouseLeave()
+              }}
             >
               {/* Desktop Link / Mobile Expand */}
               <div className={styles.dropdownTriggerWrapper}>
                 <Link
                   to="/services"
                   onClick={(e) => {
-                    if (window.innerWidth <= 900) {
+                    if (window.innerWidth <= 960) {
                       e.preventDefault()
                       setMobileServicesOpen(prev => !prev)
                     } else {
@@ -173,7 +208,7 @@ export default function Navbar() {
                     }
                   }}
                   className={`${styles.link} ${styles.dropdownTrigger} ${isServicesActive ? styles.active : ''}`}
-                  aria-expanded={servicesOpen}
+                  aria-expanded={servicesOpen || mobileServicesOpen}
                   aria-haspopup="true"
                 >
                   <span>Services</span>
@@ -194,7 +229,13 @@ export default function Navbar() {
               </div>
 
               {/* DESKTOP DROPDOWN (ONLY OUR 6 REAL SERVICES) */}
-              <div className={`${styles.dropdownMenu} ${servicesOpen ? styles.dropdownVisible : ''}`}>
+              <div
+                className={`${styles.dropdownMenu} ${servicesOpen ? styles.dropdownVisible : ''}`}
+                aria-hidden={!servicesOpen}
+                ref={(el) => {
+                  if (el) el.inert = !servicesOpen
+                }}
+              >
                 <div className={styles.dropdownCard}>
                   <div className={styles.dropdownHeader}>
                     <span className={styles.dropdownEyebrow}>Our Services</span>
@@ -211,9 +252,9 @@ export default function Navbar() {
                   </div>
 
                   <div className={styles.servicesGrid}>
-                    {veltaServices.map((s, idx) => (
+                    {veltaServices.map((s) => (
                       <Link
-                        key={idx}
+                        key={s.to}
                         to={s.to}
                         onClick={() => {
                           setServicesOpen(false)
@@ -249,8 +290,8 @@ export default function Navbar() {
                     <span className={styles.mobileOverviewArrow}>→</span>
                   </Link>
                 </li>
-                {veltaServices.map((s, idx) => (
-                  <li key={idx}>
+                {veltaServices.map((s) => (
+                  <li key={s.to}>
                     <Link
                       to={s.to}
                       onClick={() => setOpen(false)}
@@ -270,28 +311,43 @@ export default function Navbar() {
                 to="/case-studies"
                 onClick={() => setOpen(false)}
                 className={`${styles.link} ${location.pathname.startsWith('/case-stud') ? styles.active : ''}`}
+                aria-current={location.pathname.startsWith('/case-stud') ? 'page' : undefined}
               >
                 Case Studies
               </Link>
             </li>
 
-            {/* 4. ABOUT US */}
+            {/* 4. CAREERS */}
+            <li>
+              <Link
+                to="/careers"
+                onClick={() => setOpen(false)}
+                className={`${styles.link} ${location.pathname.startsWith('/careers') ? styles.active : ''}`}
+                aria-current={location.pathname.startsWith('/careers') ? 'page' : undefined}
+              >
+                Careers
+              </Link>
+            </li>
+
+            {/* 5. ABOUT US */}
             <li>
               <Link
                 to="/about"
                 onClick={() => setOpen(false)}
                 className={`${styles.link} ${location.pathname === '/about' ? styles.active : ''}`}
+                aria-current={location.pathname === '/about' ? 'page' : undefined}
               >
                 About Us
               </Link>
             </li>
 
-            {/* 5. CONTACT */}
+            {/* 6. CONTACT */}
             <li>
               <Link
                 to="/contact"
                 onClick={() => setOpen(false)}
                 className={`${styles.link} ${location.pathname === '/contact' ? styles.active : ''}`}
+                aria-current={location.pathname === '/contact' ? 'page' : undefined}
               >
                 Contact
               </Link>
@@ -323,9 +379,13 @@ export default function Navbar() {
 
             {/* BURGER FOR MOBILE */}
             <button
+              type="button"
+              ref={burgerRef}
               className={`${styles.burger} ${open ? styles.burgerOpen : ''}`}
               onClick={() => setOpen(o => !o)}
               aria-label="Toggle navigation menu"
+              aria-expanded={open}
+              aria-controls="primary-navigation"
             >
               <span /><span /><span />
             </button>

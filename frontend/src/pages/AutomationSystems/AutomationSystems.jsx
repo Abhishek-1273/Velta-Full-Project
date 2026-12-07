@@ -1,454 +1,904 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useId } from 'react'
 import { Link } from 'react-router-dom'
-import { 
-  FaWhatsapp, 
-  FaCheck, 
-  FaArrowRight, 
-  FaBolt, 
-  FaFileInvoice, 
-  FaPlus, 
-  FaMinus,
+import { m as motion } from 'framer-motion'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useLenisGsap } from '../../hooks/useLenisGsap.js'
+import { useServiceHeroScroll } from '../../hooks/useServiceHeroScroll.js'
+import {
+  FaWhatsapp,
+  FaArrowRight,
+  FaBolt,
   FaFileExcel,
   FaEnvelope,
   FaCalendarCheck,
   FaUserCheck,
   FaClock,
-  FaRobot,
-  FaExchangeAlt
 } from 'react-icons/fa'
-import { SiGooglesheets, SiGooglecalendar } from 'react-icons/si'
+import EyebrowPill from '../../components/ui/EyebrowPill/EyebrowPill.jsx'
+import InteractiveFaq from '../../components/ui/InteractiveFaq/InteractiveFaq.jsx'
 import styles from './AutomationSystems.module.css'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const WHATSAPP_NUMBER = '919960240648'
 const WHATSAPP_MSG = encodeURIComponent("Hi VeltaZ, I'm interested in business automation systems. I'd like to discuss our workflows and get an estimate.")
-const WHATSAPP_STARTER_MSG = encodeURIComponent("Hi VeltaZ, I'm interested in Workflow Starter Automation. I'd like to discuss onboarding.")
-const WHATSAPP_FULL_MSG = encodeURIComponent("Hi VeltaZ, I'm interested in Full Pipeline Automation. I'd like to discuss our operational architecture.")
-
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MSG}`
-const WHATSAPP_STARTER_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_STARTER_MSG}`
-const WHATSAPP_FULL_URL = `https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_FULL_MSG}`
 
-// FAQ Items
-const faqItems = [
-  {
-    q: "How does WhatsApp Query Automation work?",
-    a: "We integrate official WhatsApp Cloud APIs or automated webhooks that listen to incoming customer messages. It can answer FAQs, send PDF brochures or price lists, verify customer intent, and immediately notify an assigned team member for complex conversations."
-  },
-  {
-    q: "Can Excel and Google Sheets automations update existing data without breaking formulas?",
-    a: "Yes. Our automations append clean, validated rows and mirror data between platforms without disturbing your established formulas, conditional formatting, or existing pivot tables."
-  },
-  {
-    q: "How does the Appointment Booking Automation prevent client no-shows?",
-    a: "Prospects choose an open slot on your team's live calendar. The system automatically creates a Google Meet / Zoom link, adds it to both calendars, and sends timed WhatsApp and SMS reminders 2 hours and 15 minutes prior to the call."
-  },
-  {
-    q: "How does Smart Follow-Up Automation stop when a client replies?",
-    a: "Our follow-up sequences have active condition listeners. As soon as a customer responds, replies to an email, or books a meeting, all automated follow-up sequences are instantly halted to ensure your human conversations remain natural."
-  },
-  {
-    q: "Can you connect automations with our existing tools and CRM?",
-    a: "Yes. We integrate directly with your existing setup — including website lead forms, Meta ad campaigns, Google Sheets, Gmail, WhatsApp Business, and standard CRMs — using secure webhooks and official APIs without disrupting your current operations."
-  }
-]
-
-// The 6 Core Automations requested
-const coreAutomations = [
+const CORE_AUTOMATIONS = [
   {
     id: 'whatsapp',
-    title: 'WhatsApp Query Automation',
-    tag: '24/7 Instant Response',
-    icon: <FaWhatsapp />,
-    color: '#25D366',
-    desc: 'Instant automated answers to incoming customer queries, product catalog distribution, pricing info, and live sales rep handoff.',
-    points: [
-      'Instant replies to common customer FAQs',
-      'Automated PDF brochure & price list dispatch',
-      'Smart keyword routing & human agent escalation',
-      'Zero missed leads outside standard business hours'
-    ],
-    metric: '< 5s Response Time'
+    num: '01',
+    title: 'WhatsApp Query',
+    tag: '24/7 REPLY',
+    tintRgb: '8, 145, 178',
+    accentHex: '#0e7490',
+    darkAccentHex: '#22d3ee',
+    icon: FaWhatsapp,
+    desc: 'Instant Cloud API replies, brochure PDFs, and smart agent handoff under 5 seconds.',
+    metric: '< 5s Response Time',
   },
   {
     id: 'excel',
-    title: 'Excel & Google Sheets Automation',
-    tag: 'Data Sync & Reports',
-    icon: <FaFileExcel />,
-    color: '#107C41',
-    desc: 'Eliminate manual data entry. Automatically capture every lead, order, or expense into structured sheets with real-time formula computation.',
-    points: [
-      'Auto-logging of leads from ads and website forms',
-      'Data cleaning, formatting & duplicate removal',
-      'Two-way sync between CRM and Google Sheets',
-      'Automated daily/weekly summary reports'
-    ],
-    metric: '10+ Hours Saved / Week'
+    num: '02',
+    title: 'Excel & Sheets Sync',
+    tag: 'DATA SYNC',
+    tintRgb: '14, 116, 144',
+    accentHex: '#0f766e',
+    darkAccentHex: '#2dd4bf',
+    icon: FaFileExcel,
+    desc: 'Every website and ad lead logged cleanly alongside your existing sheet formulas.',
+    metric: '10+ Hrs Saved / Wk',
   },
   {
     id: 'email',
-    title: 'Email Automation',
-    tag: 'Drip & Transactional',
-    icon: <FaEnvelope />,
-    color: '#06b6d4',
-    desc: 'Trigger personalized email sequences, automated onboarding drips, instant booking confirmations, and dynamic invoice delivery.',
-    points: [
-      'Multi-step email nurturing sequences',
-      'Dynamic branded PDF invoice generation & delivery',
-      'Instant confirmation & receipt emails',
-      'High deliverability SMTP setup & spam filtering'
-    ],
-    metric: '3x Higher Open Rates'
+    num: '03',
+    title: 'Email & Invoices',
+    tag: 'TRANSACTIONAL',
+    tintRgb: '2, 132, 199',
+    accentHex: '#0369a1',
+    darkAccentHex: '#38bdf8',
+    icon: FaEnvelope,
+    desc: 'Automated onboarding sequences, booking confirmations, and dynamic PDF invoices.',
+    metric: '3x Faster Follow-Up',
   },
   {
     id: 'appointment',
-    title: 'Appointment & Booking Automation',
-    tag: 'Zero No-Shows',
-    icon: <FaCalendarCheck />,
-    color: '#8b5cf6',
-    desc: 'Self-serve scheduling synced with Google Calendar. Automatically generates meeting links and sends timed WhatsApp reminders.',
-    points: [
-      'Live calendar availability & instant booking',
-      'Auto-generated Google Meet & Zoom links',
-      'Timed WhatsApp & SMS reminders before calls',
-      'Self-service rescheduling without back-and-forth'
-    ],
-    metric: '75% Lower No-Shows'
+    num: '04',
+    title: 'Calendar Booking',
+    tag: 'ZERO NO-SHOWS',
+    tintRgb: '13, 148, 136',
+    accentHex: '#0f766e',
+    darkAccentHex: '#34d399',
+    icon: FaCalendarCheck,
+    desc: 'Live calendar slots with Google Meet links and timed WhatsApp call reminders.',
+    metric: '75% Fewer No-Shows',
   },
   {
     id: 'lead',
-    title: 'Lead Intake & Routing Automation',
-    tag: 'Instant Distribution',
-    icon: <FaUserCheck />,
-    color: '#3b82f6',
-    desc: 'Capture leads across Meta Ads, Website forms, and WhatsApp, filter by budget and location, and route directly to active sales reps.',
-    points: [
-      'Sub-10 second routing to assigned sales executives',
-      'Round-robin or rule-based agent assignment',
-      'Auto-enrichment with source & campaign tags',
-      'Direct WhatsApp click-to-chat links for reps'
-    ],
-    metric: '< 10s Lead Delivery'
+    num: '05',
+    title: 'Lead Routing',
+    tag: 'INSTANT ROUTE',
+    tintRgb: '2, 132, 199',
+    accentHex: '#0369a1',
+    darkAccentHex: '#60a5fa',
+    icon: FaUserCheck,
+    desc: 'Filter Meta & site inquiries by budget or location and assign reps in real time.',
+    metric: '< 10s Lead Delivery',
   },
   {
     id: 'followup',
-    title: 'Smart Follow-Up Automation',
-    tag: 'Deal Recovery',
-    icon: <FaClock />,
-    color: '#f59e0b',
-    desc: 'Automated multi-touch follow-ups across WhatsApp and Email if a prospect goes quiet after receiving a quote or proposal.',
-    points: [
-      'Automated check-ins at 24h, 48h, and 5 days',
-      'Immediate pause as soon as prospect responds',
-      'Context-aware messaging with offer nudges',
-      'Revives dormant and cold pipeline inquiries'
-    ],
-    metric: '35%+ Deal Recovery'
-  }
+    num: '06',
+    title: 'Smart Follow-Ups',
+    tag: 'DEAL RECOVERY',
+    tintRgb: '180, 83, 9',
+    accentHex: '#b45309',
+    darkAccentHex: '#fbbf24',
+    icon: FaClock,
+    desc: 'Multi-step check-ins that automatically pause the moment a buyer responds.',
+    metric: '35%+ Deal Recovery',
+  },
+]
+
+const clampNum = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+
+const mapProgressWithDwell = (rawProgress, n) => {
+  const scaled = rawProgress * (n - 1)
+  const base = Math.floor(scaled)
+  if (base >= n - 1) return n - 1
+  const frac = scaled - base
+  const dwell = 0.22
+  if (frac < dwell) return base
+  if (frac > 1 - dwell) return base + 1
+  const t = (frac - dwell) / (1 - 2 * dwell)
+  return base + t * t * (3 - 2 * t)
+}
+
+const BLUEPRINT_NODES = [
+  {
+    id: 'intake',
+    kind: 'trigger',
+    kindLabel: 'TRIGGER',
+    label: 'Lead Inquiry',
+    detail: 'Forms & Meta lead hooks.',
+    tool: 'Webhook · <5s',
+    offsetRow: 'high',
+    icon: FaBolt,
+  },
+  {
+    id: 'sheets',
+    kind: 'integration',
+    kindLabel: 'INTEGRATION',
+    label: 'Sheets Sync',
+    detail: 'Logs clean row safely.',
+    tool: 'Google Sheets',
+    offsetRow: 'low',
+    icon: FaFileExcel,
+  },
+  {
+    id: 'whatsapp',
+    kind: 'agent',
+    kindLabel: 'AUTO REPLY',
+    label: 'WhatsApp Reply',
+    detail: 'Instant reply & price PDF.',
+    tool: 'Cloud API',
+    offsetRow: 'high',
+    icon: FaWhatsapp,
+  },
+  {
+    id: 'calendar',
+    kind: 'delivery',
+    kindLabel: 'DELIVERY',
+    label: 'Book Calendar',
+    detail: 'Meet link & drip pause.',
+    tool: 'Calendar',
+    offsetRow: 'low',
+    icon: FaCalendarCheck,
+  },
+]
+
+const FAQ_ITEMS = [
+  {
+    num: '01',
+    tag: 'WHATSAPP API',
+    q: 'How does WhatsApp automation work?',
+    a: 'Official Meta Cloud API webhooks listen for incoming ad or website queries, send instant welcome replies or price brochures in seconds, and route serious buyer chats directly to your sales team.',
+  },
+  {
+    num: '02',
+    tag: 'SPREADSHEETS',
+    q: 'Will Sheets sync break my formulas?',
+    a: 'No. Clean validated lead rows append safely into dedicated columns alongside your existing formulas, pivot tables, and conditional formatting without ever overwriting or breaking any sheet calculations.',
+  },
+  {
+    num: '03',
+    tag: 'BOOKINGS',
+    q: 'How do calendar reminders cut no-shows?',
+    a: 'Booked prospects automatically receive Google Calendar invites, verified Meet links, and timed WhatsApp reminders 2 hours and 15 minutes before calls—cutting forgotten meetings and wasted slots.',
+  },
+  {
+    num: '04',
+    tag: 'SMART STOP',
+    q: 'Do follow-ups stop when clients reply?',
+    a: 'Yes. Active two-way reply listeners immediately halt all automated drip follow-ups the very second a prospect replies on WhatsApp, sends an email back, or books a calendar slot.',
+  },
+  {
+    num: '05',
+    tag: 'INTEGRATIONS',
+    q: 'Can this connect with our CRM?',
+    a: 'We connect cleanly to Meta Instant Forms, website contact hooks, Gmail, Google Sheets, WhatsApp Cloud API, Razorpay, and custom CRMs using official webhooks so zero leads slip through manually.',
+  },
+  {
+    num: '06',
+    tag: 'OWNERSHIP',
+    q: 'Do we own the automation workflows?',
+    a: '100%. All custom automation workflows, Google Sheets, webhook scripts, and official API keys belong completely to your business with zero per-lead royalties or vendor lock-in fees.',
+  },
 ]
 
 export default function AutomationSystems() {
-  const [activeFaq, setActiveFaq] = useState(0)
-  const [selectedAuto, setSelectedAuto] = useState('whatsapp')
+  const [activeCardIdx, setActiveCardIdx] = useState(0)
+  const [bpSelectedIdx, setBpSelectedIdx] = useState(0)
+  const [bpDraggingIdx, setBpDraggingIdx] = useState(-1)
+  const [bpHasMoved, setBpHasMoved] = useState(false)
+  const [bpEdgePaths, setBpEdgePaths] = useState([])
+  const heroSectionRef = useRef(null)
+  const autoWordRef = useRef(null)
+  const consoleWrapRef = useRef(null)
+  const capSectionRef = useRef(null)
+  const capCardRefs = useRef([])
+  const capTriggerRef = useRef(null)
+  const bpCanvasRef = useRef(null)
+  const bpNodeRefs = useRef([])
+  const bpOffsetsRef = useRef(BLUEPRINT_NODES.map(() => ({ x: 0, y: 0 })))
+  const bpDragSessionRef = useRef(null)
+  const bpComputeEdgesRef = useRef(() => { })
+  const dotPatternId = useId()
+  const edgeGradId = useId()
 
   useEffect(() => {
-    document.title = "Business Automation Systems | WhatsApp, Excel, Lead & Email Automation | VeltaZ"
-    let metaDesc = document.querySelector('meta[name="description"]')
-    if (!metaDesc) {
-      metaDesc = document.createElement('meta')
-      metaDesc.name = "description"
-      document.head.appendChild(metaDesc)
-    }
-    metaDesc.setAttribute("content", "Scale operations with custom business automations: WhatsApp query automation, Excel & Google Sheets sync, email drips, appointment booking, lead routing, and follow-up sequences by VeltaZ.")
     window.scrollTo(0, 0)
   }, [])
 
+  // Lenis inertia scroll synced with GSAP ScrollTrigger
+  useLenisGsap({ duration: 1.05, wheelMultiplier: 1.0, touchMultiplier: 1.15 })
+
+  // Pinned Hero Choreography across desktop & mobile (Pipeline Console rises + AUTOMATION stretches & fades)
+  useServiceHeroScroll(heroSectionRef, autoWordRef, consoleWrapRef, {
+    desktopStageStartY: 24,
+    desktopWordY: 38,
+    desktopWordScaleY: 1.22,
+    desktopWordOpacity: 0.38,
+  })
+
+  // Scroll-Driven 3D Curved Carousel Choreography (Zero Bottom Slider, Smooth Desktop Pin)
+  useEffect(() => {
+    const sectionEl = capSectionRef.current
+    if (!sectionEl) return undefined
+
+    const n = CORE_AUTOMATIONS.length
+    const mm = gsap.matchMedia()
+
+    const clearInlineTransforms = () => {
+      for (let i = 0; i < n; i += 1) {
+        const el = capCardRefs.current[i]
+        if (!el) continue
+        el.style.transform = ''
+        el.style.opacity = ''
+        el.style.zIndex = ''
+        el.style.pointerEvents = ''
+      }
+    }
+
+    mm.add('(min-width: 821px) and (prefers-reduced-motion: no-preference)', () => {
+      let rawScroll = 0
+      let targetP = 0
+      let currentP = 0
+      let lastIdx = -1
+
+      const getStepPx = () => {
+        const w = window.innerWidth
+        if (w <= 1040) return 290
+        if (w <= 1280) return 324
+        return 348
+      }
+
+      const paintDeck = (val) => {
+        const step = getStepPx()
+        for (let i = 0; i < n; i += 1) {
+          const el = capCardRefs.current[i]
+          if (!el) continue
+
+          let diff = i - val
+          if (diff > n / 2) diff -= n
+          if (diff < -n / 2) diff += n
+
+          const abs = Math.abs(diff)
+          const xShift = diff * step * (abs > 1 ? 0.94 : 1)
+          const scale = abs <= 1 ? 1 - abs * 0.14 : Math.max(0.7, 0.86 - (abs - 1) * 0.14)
+          const rotateY = clampNum(-diff * 20, -32, 32)
+          const opacity =
+            abs <= 1
+              ? 1 - abs * 0.12
+              : abs <= 2.35
+                ? Math.max(0, 0.88 * (1 - (abs - 1) / 1.35))
+                : 0
+          const zIndex = Math.round(20 - abs * 4)
+
+          el.style.transform = `translate3d(${xShift.toFixed(1)}px, 0, 0) scale(${scale.toFixed(4)}) rotateY(${rotateY.toFixed(2)}deg)`
+          el.style.opacity = opacity.toFixed(3)
+          el.style.zIndex = String(zIndex)
+          el.style.pointerEvents = abs <= 2.05 ? 'auto' : 'none'
+        }
+
+        const nearestIdx = ((Math.round(val) % n) + n) % n
+        if (nearestIdx !== lastIdx) {
+          lastIdx = nearestIdx
+          setActiveCardIdx(nearestIdx)
+        }
+      }
+
+      const st = ScrollTrigger.create({
+        trigger: sectionEl,
+        start: 'top top',
+        end: '+=1380',
+        pin: true,
+        anticipatePin: 1,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          rawScroll = self.progress
+          targetP = mapProgressWithDwell(rawScroll, n)
+        },
+      })
+
+      capTriggerRef.current = st
+      paintDeck(0)
+
+      const onTick = (_time, deltaMs) => {
+        const diff = targetP - currentP
+        if (Math.abs(diff) < 0.0006) {
+          if (currentP !== targetP) {
+            currentP = targetP
+            paintDeck(currentP)
+          }
+          return
+        }
+        const dt = Math.min((deltaMs || 16.67) / 1000, 0.05)
+        const factor = 1 - Math.exp(-10 * dt)
+        currentP += diff * factor
+        paintDeck(currentP)
+      }
+
+      gsap.ticker.add(onTick)
+      const refreshId = requestAnimationFrame(() => ScrollTrigger.refresh())
+
+      return () => {
+        cancelAnimationFrame(refreshId)
+        gsap.ticker.remove(onTick)
+        capTriggerRef.current = null
+        st.kill()
+        clearInlineTransforms()
+      }
+    })
+
+    mm.add('(max-width: 820px), (prefers-reduced-motion: reduce)', () => {
+      clearInlineTransforms()
+    })
+
+    return () => mm.revert()
+  }, [])
+
+  const scrollToCapabilityCard = (idx) => {
+    const st = capTriggerRef.current
+    if (!st) {
+      setActiveCardIdx(idx)
+      return
+    }
+    const targetProgress = idx / (CORE_AUTOMATIONS.length - 1)
+    const targetScrollY = st.start + (st.end - st.start) * targetProgress
+    const activeLenis = typeof window !== 'undefined' ? window.__veltaLenis : null
+    if (activeLenis) {
+      activeLenis.scrollTo(targetScrollY)
+      return
+    }
+    window.scrollTo({ top: targetScrollY, behavior: 'smooth' })
+  }
+
+  // Measure crisp Bezier connector pipes dynamically between the 4 blueprint nodes
+  useEffect(() => {
+    const canvasEl = bpCanvasRef.current
+    if (!canvasEl) return undefined
+
+    const computeEdges = () => {
+      const canvasRect = canvasEl.getBoundingClientRect()
+      if (!canvasRect.width) return
+
+      const isStacked = window.innerWidth <= 900
+      const next = []
+
+      for (let i = 0; i < BLUEPRINT_NODES.length - 1; i += 1) {
+        const aEl = bpNodeRefs.current[i]
+        const bEl = bpNodeRefs.current[i + 1]
+        if (!aEl || !bEl) continue
+
+        const aRect = aEl.getBoundingClientRect()
+        const bRect = bEl.getBoundingClientRect()
+
+        if (isStacked) {
+          const x1 = aRect.left + aRect.width / 2 - canvasRect.left
+          const y1 = aRect.bottom - canvasRect.top
+          const x2 = bRect.left + bRect.width / 2 - canvasRect.left
+          const y2 = bRect.top - canvasRect.top
+          const dy = Math.max(20, (y2 - y1) * 0.52)
+          next.push({
+            id: `bp-edge-${i}`,
+            x1,
+            y1,
+            x2,
+            y2,
+            d: `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`,
+          })
+        } else {
+          const x1 = aRect.right - canvasRect.left
+          const y1 = aRect.top + aRect.height / 2 - canvasRect.top
+          const x2 = bRect.left - canvasRect.left
+          const y2 = bRect.top + bRect.height / 2 - canvasRect.top
+          const dx = Math.max(44, Math.abs(x2 - x1) * 0.5)
+          next.push({
+            id: `bp-edge-${i}`,
+            x1,
+            y1,
+            x2,
+            y2,
+            d: `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`,
+          })
+        }
+      }
+
+      setBpEdgePaths(next)
+    }
+
+    bpComputeEdgesRef.current = computeEdges
+
+    const frame = requestAnimationFrame(computeEdges)
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(computeEdges) : null
+    ro?.observe(canvasEl)
+    window.addEventListener('resize', computeEdges, { passive: true })
+
+    return () => {
+      cancelAnimationFrame(frame)
+      ro?.disconnect()
+      window.removeEventListener('resize', computeEdges)
+    }
+  }, [])
+
+  const handleBpNodePointerDown = (idx, e) => {
+    if (e.button !== undefined && e.button !== 0) return
+    const el = bpNodeRefs.current[idx]
+    const canvasEl = bpCanvasRef.current
+    if (!el || !canvasEl) return
+
+    el.setPointerCapture?.(e.pointerId)
+    const canvasRect = canvasEl.getBoundingClientRect()
+    const nodeRect = el.getBoundingClientRect()
+    const orig = bpOffsetsRef.current[idx]
+
+    const baseLeft = nodeRect.left - orig.x
+    const baseTop = nodeRect.top - orig.y
+    const pad = 10
+
+    bpDragSessionRef.current = {
+      idx,
+      pointerId: e.pointerId,
+      startX: e.clientX,
+      startY: e.clientY,
+      origX: orig.x,
+      origY: orig.y,
+      minX: canvasRect.left + pad - baseLeft,
+      maxX: canvasRect.right - pad - (baseLeft + nodeRect.width),
+      minY: canvasRect.top + pad - baseTop,
+      maxY: canvasRect.bottom - pad - (baseTop + nodeRect.height),
+      moved: false,
+    }
+
+    setBpSelectedIdx(idx)
+    setBpDraggingIdx(idx)
+  }
+
+  const handleBpNodePointerMove = (e) => {
+    const s = bpDragSessionRef.current
+    if (!s || e.pointerId !== s.pointerId) return
+    const el = bpNodeRefs.current[s.idx]
+    if (!el) return
+
+    const dx = e.clientX - s.startX
+    const dy = e.clientY - s.startY
+    if (!s.moved && Math.hypot(dx, dy) > 4) {
+      s.moved = true
+      setBpHasMoved(true)
+    }
+
+    const nx = Math.max(s.minX, Math.min(s.maxX, s.origX + dx))
+    const ny = Math.max(s.minY, Math.min(s.maxY, s.origY + dy))
+    bpOffsetsRef.current[s.idx] = { x: nx, y: ny }
+    el.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`
+    if (!s.edgeRaf) {
+      s.edgeRaf = requestAnimationFrame(() => {
+        s.edgeRaf = 0
+        bpComputeEdgesRef.current()
+      })
+    }
+  }
+
+  const handleBpNodePointerUp = (e) => {
+    const s = bpDragSessionRef.current
+    if (!s || e.pointerId !== s.pointerId) return
+    if (s.edgeRaf) cancelAnimationFrame(s.edgeRaf)
+    const el = bpNodeRefs.current[s.idx]
+    el?.releasePointerCapture?.(e.pointerId)
+    bpDragSessionRef.current = null
+    setBpDraggingIdx(-1)
+    bpComputeEdgesRef.current()
+  }
+
+  const resetBlueprintLayout = () => {
+    bpOffsetsRef.current = BLUEPRINT_NODES.map(() => ({ x: 0, y: 0 }))
+    bpNodeRefs.current.forEach((el) => {
+      if (el) el.style.transform = ''
+    })
+    setBpHasMoved(false)
+    requestAnimationFrame(() => bpComputeEdgesRef.current())
+  }
+
   return (
     <div className={styles.pageContainer}>
-      
-      {/* 1. HERO SECTION */}
-      <section className={styles.heroSection}>
-        <div className={styles.heroBg}>
-          <div className={styles.heroGrid} />
+
+      {/* ── 1. PURE TYPOGRAPHIC CYAN HERO ── */}
+      <section ref={heroSectionRef} className={styles.hero}>
+        <div className={styles.heroGlow} aria-hidden="true" />
+        <div className={styles.heroWaveBg} aria-hidden="true">
+          <svg viewBox="0 0 1440 320" preserveAspectRatio="none" className={styles.heroWaveSvg}>
+            <path
+              fill="currentColor"
+              d="M0,192 C280,272 520,256 760,210 C1020,160 1240,90 1440,64 L1440,320 L0,320 Z"
+            />
+          </svg>
         </div>
 
         <div className="container">
-          <div className={styles.heroContent}>
-            <div className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} />
-              <span>AUTOMATION SYSTEMS · VELTAZ</span>
-            </div>
+          <div className={styles.heroStage}>
+            <div className={styles.heroShowcaseStage}>
+              {/* Oversized Stacked Display Type Across Stage (Exact VeltaZ Hero Geometry) */}
+              <h1 className={styles.heroBackTitle}>
+                <span className={styles.heroBackTop}>WORKFLOW</span>
+                <span ref={autoWordRef} className={styles.heroBackBottom}>AUTOMATION</span>
+              </h1>
 
-            <h1 className={styles.heroTitle}>
-              Connect Your Tools. <br />
-              <span className={styles.heroTitleHighlight}>Automate Your Business.</span>
-            </h1>
-
-            <p className={styles.heroSub}>
-              We build custom automations for <strong>WhatsApp Queries, Excel & Google Sheets, Lead Routing, Email Drips, Appointment Booking</strong>, and <strong>Smart Follow-Ups</strong>. Stop manual copy-pasting and let intelligent pipelines run your operations.
-            </p>
-
-            {/* Quick Pills Row for the 6 core automations */}
-            <div className={styles.autoPillList}>
-              <span className={styles.autoPill}><FaWhatsapp /> WhatsApp Query</span>
-              <span className={styles.autoPill}><FaFileExcel /> Excel / Sheets</span>
-              <span className={styles.autoPill}><FaEnvelope /> Email Drips</span>
-              <span className={styles.autoPill}><FaCalendarCheck /> Appointment Booking</span>
-              <span className={styles.autoPill}><FaUserCheck /> Lead Routing</span>
-              <span className={styles.autoPill}><FaClock /> Follow-Up Sequences</span>
-            </div>
-
-            <div className={styles.heroBtnRow}>
-              <a 
-                href={WHATSAPP_URL} 
-                target="_blank" 
-                rel="noopener noreferrer" 
-                className={styles.heroWhatsappBtn}
-              >
-                <FaWhatsapp size={19} />
-                <span>Discuss Your Workflow</span>
-              </a>
-              <a href="#automations-list" className={styles.heroSecondaryBtn}>
-                <span>Explore The 6 Automations</span>
-                <FaArrowRight size={13} />
-              </a>
-            </div>
-
-            {/* Hero Visual Mockup */}
-            <div className={styles.heroMockupWrapper}>
-              <div className={styles.mockupChassis}>
-                <div className={styles.mockupHeader}>
-                  <div className={styles.dotGroup}>
-                    <span className={styles.dotClose} />
-                    <span className={styles.dotMin} />
-                    <span className={styles.dotMax} />
-                  </div>
-                  <div className={styles.mockupUrl}>
-                    <FaBolt className={styles.boltIcon} />
-                    <span className={styles.urlDesktopText}>pipeline.veltaz.internal/live-telemetry</span>
-            <span className={styles.urlMobileText}>pipeline.veltaz.internal</span>
-                  </div>
-                  <span className={styles.livePulseBadge}>
-                    <span className={styles.liveDot} /> Active 99.98%
-                  </span>
-                </div>
-
-                <div className={styles.mockupBody}>
-                  <img 
-                    src="https://res.cloudinary.com/dqc1awrnc/image/upload/v1792436396/automation_b0h9bp.png" 
-                    alt="VeltaZ Automation Workflow Dashboard" 
-                    className={styles.mockupImg}
-                  />
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* 2. THE 6 CORE BUSINESS AUTOMATIONS (REQUESTED BY USER) */}
-      <section id="automations-list" className="section" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>FULL AUTOMATION CAPABILITIES</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
-            <h2>Six High-Impact Automations We Build</h2>
-            <p>
-              Engineered around your actual business tools. We connect your inquiries, spreadsheets, calendar, and sales team into one synchronized workflow.
-            </p>
-          </div>
-
-          <div className={styles.coreGrid}>
-            {coreAutomations.map((item) => (
-              <div 
-                key={item.id} 
-                className={`${styles.coreCard} ${selectedAuto === item.id ? styles.coreCardSelected : ''}`}
-                onClick={() => setSelectedAuto(item.id)}
-              >
-                <div className={styles.cardHeaderRow}>
-                  <div className={styles.cardIconBox} style={{ color: item.color }}>
-                    {item.icon}
-                  </div>
-                  <span className={styles.cardTagBadge}>{item.tag}</span>
-                </div>
-
-                <h3 className={styles.coreCardTitle}>{item.title}</h3>
-                <p className={styles.coreCardDesc}>{item.desc}</p>
-
-                <ul className={styles.coreCardPoints}>
-                  {item.points.map((pt, pIdx) => (
-                    <li key={pIdx}>
-                      <FaCheck className={styles.checkIconSmall} />
-                      <span>{pt}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <div className={styles.coreCardMetric}>
-                  <FaBolt size={11} />
-                  <span>{item.metric}</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 3. HOW THEY WORK TOGETHER (END-TO-END PIPELINE SCENARIO) */}
-      <section className="section" style={{ borderTop: '1px solid var(--border)', background: 'var(--bg2)' }}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>UNIFIED OPERATIONS</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
-            <h2>How These Automations Run Together</h2>
-            <p>See how an inquiry moves effortlessly from discovery to completed booking without any staff copy-pasting.</p>
-          </div>
-
-          <div className={styles.scenarioPipeline}>
-            <div className={styles.scenarioStep}>
-              <div className={styles.stepNumberBadge}>1</div>
-              <h4>Lead Capture</h4>
-              <p>Customer submits details on Meta Ads or Website.</p>
-              <span className={styles.stepEngineTag}>Lead Automation</span>
-            </div>
-
-            <div className={styles.scenarioArrow}>→</div>
-
-            <div className={styles.scenarioStep}>
-              <div className={styles.stepNumberBadge}>2</div>
-              <h4>Excel / Sheets Sync</h4>
-              <p>Details logged instantly in your master tracker spreadsheet.</p>
-              <span className={styles.stepEngineTag}>Excel Automation</span>
-            </div>
-
-            <div className={styles.scenarioArrow}>→</div>
-
-            <div className={styles.scenarioStep}>
-              <div className={styles.stepNumberBadge}>3</div>
-              <h4>WhatsApp Greeting</h4>
-              <p>Customer gets instant greeting, catalog & calendar link.</p>
-              <span className={styles.stepEngineTag}>WhatsApp Query Auto</span>
-            </div>
-
-            <div className={styles.scenarioArrow}>→</div>
-
-            <div className={styles.scenarioStep}>
-              <div className={styles.stepNumberBadge}>4</div>
-              <h4>Appointment Booking</h4>
-              <p>Slot booked on Google Calendar with Meet link generated.</p>
-              <span className={styles.stepEngineTag}>Appointment Auto</span>
-            </div>
-
-            <div className={styles.scenarioArrow}>→</div>
-
-            <div className={styles.scenarioStep}>
-              <div className={styles.stepNumberBadge}>5</div>
-              <h4>Smart Follow-Up</h4>
-              <p>Timed WhatsApp/Email reminders sent automatically.</p>
-              <span className={styles.stepEngineTag}>Follow-Up & Email Auto</span>
-            </div>
-          </div>
-
-          <div className={styles.architectureNote}>
-            <strong>Zero Copy-Pasting:</strong> Your sales executives receive instant qualified alerts with direct WhatsApp links. Manual data duplication across tools drops to 0%.
-          </div>
-        </div>
-      </section>
-
-      {/* 4. DISCUSS YOUR WORKFLOW (CTA) */}
-      <section className={styles.finalCtaSection} style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="container">
-          <div className={styles.finalCtaBox}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>ELIMINATE MANUAL OPERATIONS</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
-            <h2>Let's Engineer Your Custom Business Automation.</h2>
-            <p>
-              Tell us where your team spends manual hours every day. We'll design a customized, automated pipeline blueprint for WhatsApp, Excel, and Leads within 24 hours.
-            </p>
-
-            <div className={styles.finalBtnRow}>
-              <a
-                href={WHATSAPP_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.heroWhatsappBtn}
-                style={{ padding: '15px 32px', fontSize: '15.5px' }}
-              >
-                <FaWhatsapp size={20} />
-                <span>Discuss Your Workflow</span>
-              </a>
-              <Link 
-                to="/contact" 
-                className={styles.heroSecondaryBtn}
-                style={{ padding: '15px 28px', fontSize: '15px' }}
-              >
-                <span>Send Specification</span>
-                <FaArrowRight size={13} />
-              </Link>
-            </div>
-
-            <div className={styles.ctaReassurance}>
-              <span className={styles.reassuranceItem}>
-                <FaCheck /> 100% Client Workflow Ownership
-              </span>
-              <span className={styles.reassuranceItem}>
-                <FaCheck /> Zero Per-Lead Royalty Fees
-              </span>
-              <span className={styles.reassuranceItem}>
-                <FaCheck /> Direct Technical Architect Consultation
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 5. FREQUENTLY ASKED QUESTIONS */}
-      <section className="section" style={{ borderTop: '1px solid var(--border)' }}>
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <div className={styles.sectionEyebrowWrap}>
-              <span className={styles.sectionEyebrowLine} />
-              <div className={styles.sectionEyebrowPill}>QUESTIONS &amp; ANSWERS</div>
-              <span className={styles.sectionEyebrowLine} />
-            </div>
-            <h2>Frequently Asked Questions</h2>
-            <p>Clear, direct answers regarding automation architecture, software compatibility, and maintenance.</p>
-          </div>
-
-          <div className={styles.faqWrapper}>
-            {faqItems.map((item, idx) => {
-              const isOpen = activeFaq === idx
-              return (
-                <div key={idx} className={styles.faqItem}>
-                  <button 
-                    type="button" 
-                    className={styles.faqQuestion}
-                    onClick={() => setActiveFaq(isOpen ? null : idx)}
-                    aria-expanded={isOpen}
-                  >
-                    <span>{item.q}</span>
-                    <span className={`${styles.faqIcon} ${isOpen ? styles.faqIconOpen : ''}`}>
-                      {isOpen ? <FaMinus size={14} /> : <FaPlus size={14} />}
-                    </span>
-                  </button>
-                  {isOpen && (
-                    <div className={styles.faqAnswer}>
-                      {item.a}
+              {/* Center Hero Artwork in Sleek Control-Surface Slate Tablet (Distinct from PC Monitor) */}
+              <div ref={consoleWrapRef} className={styles.heroDisplayWrap}>
+                <div className={styles.displayInteractive}>
+                  <div className={styles.controlSurface}>
+                    <div className={styles.controlRim} aria-hidden="true" />
+                    <div className={styles.displayScreen}>
+                      <img
+                        src="https://res.cloudinary.com/dqc1awrnc/image/upload/f_auto,q_auto/v1796497780/workflow-automation-loop_lfxigg.webp"
+                        alt="Human teams and automated agents connected in a seamless VeltaZ workflow loop"
+                        width={1671}
+                        height={941}
+                        className={styles.heroArtworkImg}
+                        loading="eager"
+                        decoding="async"
+                        fetchPriority="high"
+                      />
+                      <div className={styles.screenGlare} aria-hidden="true" />
                     </div>
-                  )}
+                  </div>
+                  <div className={styles.controlSurfaceShadow} aria-hidden="true" />
                 </div>
-              )
-            })}
+              </div>
+
+              {/* Left Editorial Track */}
+              <div className={styles.heroBottomLeft}>
+                <div className={styles.heroBottomCodeRow}>
+                  <FaBolt className={styles.heroCodeBadgeIcon} aria-hidden="true" />
+                  <span className={styles.heroBottomLabel}>WHATSAPP · SHEETS · CRM</span>
+                </div>
+                <p className={styles.heroLeadTitle}>
+                  Zero manual busywork. Built to sync.
+                </p>
+              </div>
+
+              {/* Right Editorial Track */}
+              <div className={styles.heroBottomRight}>
+                <p className={styles.heroSub}>
+                  Automated WhatsApp replies, live Excel pipelines, smart follow-ups, and instant calendar routing running 24/7.
+                </p>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      {/* ── 2. SIX HIGH-IMPACT AUTOMATIONS (SCROLL-DRIVEN 3D GRADIENT DECK) ── */}
+      <section ref={capSectionRef} id="automations-list" className={styles.capabilitiesSection}>
+        {/* Smooth Cross-Fading Dynamic Ambient Background Tint per Active Card */}
+        <div className={styles.gTintBackdrop} aria-hidden="true">
+          {CORE_AUTOMATIONS.map((item, idx) => (
+            <div
+              key={item.id}
+              className={`${styles.gTintLayer} ${activeCardIdx === idx ? styles.gTintLayerActive : ''}`}
+              style={{
+                background: `radial-gradient(ellipse 68% 58% at 50% 54%, rgba(${item.tintRgb}, 0.14) 0%, rgba(${item.tintRgb}, 0.04) 48%, transparent 78%)`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className={`container ${styles.gSectionContainer}`}>
+          <motion.div
+            className={styles.sectionHeader}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <EyebrowPill variant="cyan" dot={false} pulse={false} text="CORE CAPABILITIES" />
+            <h2>Six Automations Built Around Your Tools</h2>
+          </motion.div>
+
+          {/* Curved 3D Perspective Stage Driven by Scroll (Stacked Cards on Mobile) */}
+          <motion.div
+            className={styles.gCarouselMask}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.52, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className={styles.gCarouselStage}>
+              {CORE_AUTOMATIONS.map((item, idx) => {
+                const Icon = item.icon
+                const isCenter = activeCardIdx === idx
+
+                return (
+                  <div
+                    key={item.id}
+                    ref={(el) => {
+                      capCardRefs.current[idx] = el
+                    }}
+                    className={styles.gCardSlot}
+                  >
+                    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- card keeps article semantics; click and Enter/Space both activate it */}
+                    <article
+                      onClick={() => scrollToCapabilityCard(idx)}
+                      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- card keeps article semantics and is keyboard-activatable
+                      tabIndex={0}
+                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToCapabilityCard(idx) } }}
+                      style={{
+                        '--card-rgb': item.tintRgb,
+                        '--card-hex': item.accentHex,
+                        '--card-hex-dark': item.darkAccentHex,
+                      }}
+                      className={`${styles.gCard} ${isCenter ? styles.gCardActive : ''}`}
+                    >
+                      <div className={styles.gCardArtGrid} aria-hidden="true" />
+                      <div className={styles.gCardRadialGlow} aria-hidden="true" />
+
+                      <div className={styles.gCardTop}>
+                        <span className={styles.gCardNum}>{item.num}</span>
+                        <span className={styles.gCardTag}>{item.tag}</span>
+                      </div>
+
+                      <div className={styles.gCardCenterEmblem}>
+                        <span className={styles.gCardIconHalo} aria-hidden="true" />
+                        <div className={styles.gCardIconPod}>
+                          <Icon size={25} />
+                        </div>
+                      </div>
+
+                      <div className={styles.gCardBottom}>
+                        <h3>{item.title}</h3>
+                        <p className={styles.gCardDesc}>{item.desc}</p>
+                        <span className={styles.gCardMetric}>
+                          <FaBolt size={10} />
+                          {item.metric}
+                        </span>
+                      </div>
+                    </article>
+                  </div>
+                )
+              })}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 3. LIVE WORKFLOW BLUEPRINT (CLEAN N8N NODE CANVAS) ── */}
+      <section className={styles.blueprintSection} aria-labelledby="bp-heading">
+        <div className="container">
+          <motion.div
+            className={styles.sectionHeader}
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <EyebrowPill variant="cyan" dot={false} pulse={false} text="END-TO-END PIPELINE" />
+            <h2 id="bp-heading">How Your Tools Run Together</h2>
+            <p>
+              One incoming inquiry automatically updates spreadsheets, sends WhatsApp catalogs, and books your calendar.
+            </p>
+          </motion.div>
+
+          <motion.div
+            className={styles.wbFrame}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div ref={bpCanvasRef} className={styles.wbCanvas}>
+              {/* Pulsing Bezier Pipes SVG Layer */}
+              <svg className={styles.wbSvgOverlay} aria-hidden="true">
+                <defs>
+                  <linearGradient id={edgeGradId} x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#0891b2" />
+                    <stop offset="100%" stopColor="#22d3ee" />
+                  </linearGradient>
+                </defs>
+                {bpEdgePaths.map((edge) => (
+                  <g key={edge.id}>
+                    <path d={edge.d} className={styles.wbEdgeHalo} />
+                    <path
+                      d={edge.d}
+                      className={styles.wbEdge}
+                      style={{ stroke: `url(#${edgeGradId})` }}
+                    />
+                    <path d={edge.d} className={styles.wbEdgePulse} />
+                    <circle cx={edge.x1} cy={edge.y1} r="4" className={styles.wbPort} />
+                    <circle cx={edge.x2} cy={edge.y2} r="4" className={styles.wbPort} />
+                  </g>
+                ))}
+              </svg>
+
+              {/* Clean 4 Draggable n8n Blueprint Nodes */}
+              <div className={styles.wbNodeTrack}>
+                {BLUEPRINT_NODES.map((node, idx) => {
+                  const Icon = node.icon
+                  const isSelected = bpSelectedIdx === idx
+                  const isDragging = bpDraggingIdx === idx
+                  return (
+                    <motion.article
+                      key={node.id}
+                      ref={(el) => {
+                        bpNodeRefs.current[idx] = el
+                      }}
+                      onPointerDown={(e) => handleBpNodePointerDown(idx, e)}
+                      onPointerMove={handleBpNodePointerMove}
+                      onPointerUp={handleBpNodePointerUp}
+                      onPointerCancel={handleBpNodePointerUp}
+                      initial={{ opacity: 0 }}
+                      whileInView={{ opacity: 1 }}
+                      viewport={{ once: true, amount: 0.25 }}
+                      transition={{ duration: 0.4, delay: idx * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                      data-kind={node.kind}
+                      data-selected={isSelected}
+                      data-dragging={isDragging}
+                      className={`${styles.wbNode} ${node.offsetRow === 'low' ? styles.wbNodeLow : styles.wbNodeHigh}`}
+                    >
+                      <div className={styles.wbNodeHead}>
+                        <span className={styles.wbGlyph}>
+                          <Icon size={14} />
+                        </span>
+                        <div className={styles.wbNodeTitles}>
+                          <strong>{node.label}</strong>
+                          <small>{node.kindLabel}</small>
+                        </div>
+                      </div>
+
+                      <div className={styles.wbNodeBody}>
+                        <p>{node.detail}</p>
+                        <span>{node.tool}</span>
+                      </div>
+                    </motion.article>
+                  )
+                })}
+              </div>
+            </div>
+
+            <div className={styles.wbStatus}>
+              <span>
+                <i aria-hidden="true" /> 4 live synced steps
+              </span>
+              {bpHasMoved ? (
+                <button type="button" onClick={resetBlueprintLayout} className={styles.wbResetBtn}>
+                  Reset layout
+                </button>
+              ) : (
+                <span>Zero manual entry</span>
+              )}
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 4. FREQUENTLY ASKED QUESTIONS (INTERACTIVE SPOTLIGHT) ── */}
+      <InteractiveFaq
+        items={FAQ_ITEMS}
+        pillVariant="cyan"
+        subtitle="Direct answers on API reliability, spreadsheet safety, integrations, and ownership."
+      />
+
+      {/* ── 4. ARCHITECTURAL PHILOSOPHY QUOTE (DOT PATTERN) ── */}
+      <section className={styles.quoteSection}>
+        <div className="container">
+          <motion.div
+            className={styles.quoteFrame}
+            initial={{ opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <svg aria-hidden="true" className={styles.quoteDotPattern}>
+              <defs>
+                <pattern
+                  id={dotPatternId}
+                  width={5}
+                  height={5}
+                  patternUnits="userSpaceOnUse"
+                  patternContentUnits="userSpaceOnUse"
+                >
+                  <circle cx={1} cy={0.5} r={0.55} />
+                </pattern>
+              </defs>
+              <rect width="100%" height="100%" strokeWidth={0} fill={`url(#${dotPatternId})`} />
+            </svg>
+
+            <span className={`${styles.quoteCorner} ${styles.quoteCornerTL}`} aria-hidden="true" />
+            <span className={`${styles.quoteCorner} ${styles.quoteCornerTR}`} aria-hidden="true" />
+            <span className={`${styles.quoteCorner} ${styles.quoteCornerBL}`} aria-hidden="true" />
+            <span className={`${styles.quoteCorner} ${styles.quoteCornerBR}`} aria-hidden="true" />
+
+            <div className={styles.quoteInner}>
+              <p className={styles.quoteKicker}>We believe</p>
+              <blockquote className={styles.quoteText}>
+                <span className={styles.quoteLine}>
+                  <span className={styles.qBold}>&ldquo;Automation should feel</span>
+                  <span className={styles.qThin}>calm</span>
+                </span>
+                <span className={styles.quoteLine}>
+                  <span className={styles.qThin}>day to day</span>
+                  <span className={styles.qBold}>because</span>
+                  <span className={styles.qThin}>teams</span>
+                </span>
+                <span className={styles.quoteLine}>
+                  <span className={styles.qThin}>need time for</span>
+                  <span className={styles.qBold}>growth, not</span>
+                </span>
+                <span className={styles.quoteLine}>
+                  <span className={styles.qBold}>repetitive busywork.&rdquo;</span>
+                </span>
+              </blockquote>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ── 5. FINAL CONVERSION CTA (CYAN BORDERBEAM) ── */}
+      <section className={styles.finalCtaSection}>
+        <div className="container">
+          <motion.div
+            className={styles.finalCtaCard}
+            initial={{ opacity: 0, y: 22, scale: 0.985 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ type: 'spring', stiffness: 260, damping: 26 }}
+          >
+            <div className={styles.borderBeamWrap} aria-hidden="true">
+              <div className={styles.borderBeamLine} />
+            </div>
+            <div className={styles.finalCtaGlow} aria-hidden="true" />
+
+            <div className={styles.finalCtaInner}>
+              <EyebrowPill variant="cyan" dot={false} pulse={false} text="ELIMINATE MANUAL WORK" />
+              <h2>Let&rsquo;s Engineer Your Custom Automation.</h2>
+              <p>
+                Tell us where your team spends manual hours — we&rsquo;ll design a reliable, client-owned workflow blueprint for WhatsApp, Sheets, and Leads.
+              </p>
+
+              <div className={styles.finalBtnRow}>
+                <motion.a
+                  href={WHATSAPP_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-primary btn-lg"
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                >
+                  <FaWhatsapp size={19} aria-hidden="true" />
+                  <span>Discuss Your Workflow</span>
+                </motion.a>
+                <motion.div
+                  whileHover={{ y: -2, scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 24 }}
+                >
+                  <Link to="/contact" className="btn btn-outline btn-lg">
+                    <span>Send Specification</span>
+                    <FaArrowRight size={13} aria-hidden="true" />
+                  </Link>
+                </motion.div>
+              </div>
+
+              <div className={styles.finalMetaLine}>
+                <span>100% workflow ownership</span>
+                <i aria-hidden="true" />
+                <span>Zero per-lead royalties</span>
+                <i aria-hidden="true" />
+                <span>Official webhooks &amp; APIs</span>
+              </div>
+            </div>
+          </motion.div>
         </div>
       </section>
 

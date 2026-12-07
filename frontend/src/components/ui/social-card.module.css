@@ -8,10 +8,10 @@
   overflow: hidden;
   box-shadow:
     0 10px 25px rgba(0, 0, 0, 0.06),
-    0 2px 8px rgba(223, 168, 64, 0.15),
+    0 2px 8px rgba(59, 130, 246, 0.15),
     inset 0 1px 1px #ffffff;
   transition: transform 0.45s cubic-bezier(0.23, 1, 0.32, 1), box-shadow 0.45s ease, border-color 0.45s ease;
-  border: 1.5px solid rgba(223, 168, 64, 0.35);
+  border: 1.5px solid rgba(59, 130, 246, 0.35);
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -19,22 +19,22 @@
 
 :global([data-theme="dark"]) .socialCard {
   background: #0d0f17;
-  border: 1.5px solid rgba(223, 168, 64, 0.38);
+  border: 1.5px solid rgba(59, 130, 246, 0.38);
   box-shadow:
     0 12px 32px rgba(0, 0, 0, 0.7),
-    0 0 20px rgba(223, 168, 64, 0.12),
+    0 0 20px rgba(59, 130, 246, 0.12),
     inset 0 1px 1px rgba(255, 255, 255, 0.08);
 }
 
 .background {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(223, 168, 64, 0.08) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
   pointer-events: none;
 }
 
 :global([data-theme="dark"]) .background {
-  background: radial-gradient(circle at 50% 30%, rgba(223, 168, 64, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
 }
 
 /* Center Logo & Emblem */
@@ -48,7 +48,7 @@
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   pointer-events: none;
   z-index: 6;
   text-align: center;
@@ -60,8 +60,8 @@
   height: 48px;
   border-radius: 50%;
   background: #0f172a;
-  border: 1.5px solid rgba(223, 168, 64, 0.5);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15), 0 0 12px rgba(223, 168, 64, 0.2);
+  border: 1.5px solid rgba(59, 130, 246, 0.5);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15), 0 0 12px rgba(59, 130, 246, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -72,8 +72,8 @@
 
 :global([data-theme="dark"]) .logoOrb {
   background: #ffffff;
-  border: 1.5px solid rgba(223, 168, 64, 0.6);
-  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25), 0 0 12px rgba(223, 168, 64, 0.3);
+  border: 1.5px solid rgba(59, 130, 246, 0.6);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.25), 0 0 12px rgba(59, 130, 246, 0.3);
 }
 
 .logoOrbImg {
@@ -88,13 +88,13 @@
   font-size: 8.5px;
   font-weight: 800;
   letter-spacing: 0.2em;
-  color: #c4912b;
+  color: #2563eb;
   text-transform: uppercase;
   margin: 0;
 }
 
 :global([data-theme="dark"]) .logoSubtitle {
-  color: #dfa840;
+  color: #3b82f6;
 }
 
 /* ── Stepped Aperture Fan Boxes ── */
@@ -104,12 +104,12 @@
   background: rgba(255, 255, 255, 0.15);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-top: 1.5px solid rgba(223, 168, 64, 0.5);
+  border-top: 1.5px solid rgba(59, 130, 246, 0.5);
   border-right: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 14% 16% 45% 0% / 14% 16% 75% 0%;
   box-shadow: -4px 4px 18px rgba(0, 0, 0, 0.25);
   transform-origin: bottom left;
-  transition: all 0.75s cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   display: flex;
   align-items: flex-start;
   justify-content: flex-end;
@@ -151,7 +151,7 @@
 }
 
 /* ── IDLE / CLOSED STATE ICON COLORS (CRYSTAL CLEAR IN LIGHT & DARK MODE) ── */
-/* 1. Instagram */
+/* Instagram */
 .box1 .socialSvg {
   fill: url(#ig-gradient);
   color: #e4405f;
@@ -162,7 +162,7 @@
   color: #e4405f;
 }
 
-/* 2. LinkedIn */
+/* LinkedIn */
 .box2 .socialSvg {
   color: #0077b5;
 }
@@ -171,7 +171,7 @@
   color: #38bdf8;
 }
 
-/* 3. Facebook */
+/* Facebook */
 .box3 .socialSvg {
   color: #1877f2;
 }
@@ -180,7 +180,7 @@
   color: #60a5fa;
 }
 
-/* 4. X (Twitter) */
+/* X (Twitter) */
 .box4 .socialSvg {
   color: #111113;
 }
@@ -194,14 +194,14 @@
 .box2:hover .socialSvg,
 .box3:hover .socialSvg,
 .box4:hover .socialSvg {
-  color: #ffffff !important;
-  fill: #ffffff !important;
+  color: #ffffff;
+  fill: #ffffff;
   transform: scale(1.2);
   filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
 }
 
 /* Individual box sizes and positions */
-/* 1. Instagram: Outer ring */
+/* Instagram: Outer ring */
 .box1 {
   width: 88%;
   height: 88%;
@@ -215,7 +215,7 @@
   background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%);
 }
 
-/* 2. LinkedIn: Second ring */
+/* LinkedIn: Second ring */
 .box2 {
   width: 68%;
   height: 68%;
@@ -229,7 +229,7 @@
   background: linear-gradient(135deg, #0077b5 0%, #004182 100%);
 }
 
-/* 3. Facebook: Third ring */
+/* Facebook: Third ring */
 .box3 {
   width: 48%;
   height: 48%;
@@ -243,7 +243,7 @@
   background: linear-gradient(135deg, #1877f2 0%, #0d5bb5 100%);
 }
 
-/* 4. X (Twitter): Inner ring */
+/* X (Twitter): Inner ring */
 .box4 {
   width: 28%;
   height: 28%;
@@ -268,12 +268,12 @@
 /* ── Hover Expansion State (Works strictly via hover) ── */
 .socialCard:hover {
   transform: translateY(-3px) scale(1.02);
-  border-color: rgba(223, 168, 64, 0.65);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 20px rgba(223, 168, 64, 0.25);
+  border-color: rgba(59, 130, 246, 0.65);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 20px rgba(59, 130, 246, 0.25);
 }
 
 :global([data-theme="dark"]) .socialCard:hover {
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 20px rgba(223, 168, 64, 0.3);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 20px rgba(59, 130, 246, 0.3);
 }
 
 .socialCard:hover .box {
@@ -296,12 +296,12 @@
 
   .socialCard.isMobileOpen {
     transform: translateY(-3px) scale(1.02);
-    border-color: rgba(223, 168, 64, 0.65);
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 20px rgba(223, 168, 64, 0.25);
+    border-color: rgba(59, 130, 246, 0.65);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.12), 0 0 20px rgba(59, 130, 246, 0.25);
   }
 
   :global([data-theme="dark"]) .socialCard.isMobileOpen {
-    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 20px rgba(223, 168, 64, 0.3);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75), 0 0 20px rgba(59, 130, 246, 0.3);
   }
 
   .socialCard.isMobileOpen .box {
@@ -320,13 +320,13 @@
   .socialCard.isMobileOpen .box2::before,
   .socialCard.isMobileOpen .box3::before,
   .socialCard.isMobileOpen .box4::before {
-    opacity: 1 !important;
+    opacity: 1;
   }
 
   /* On mobile open, all icons turn crisp white with drop shadow */
   .socialCard.isMobileOpen .socialSvg {
-    color: #ffffff !important;
-    fill: #ffffff !important;
+    color: #ffffff;
+    fill: #ffffff;
     transform: scale(1.2);
     filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.45));
   }

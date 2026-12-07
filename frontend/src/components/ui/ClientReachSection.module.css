@@ -1,0 +1,173 @@
+.section {
+  padding: clamp(56px, 6vw, 80px) 0;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  position: relative;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  gap: clamp(28px, 4.5vw, 56px);
+  align-items: center;
+}
+
+.leftColumn {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.heading {
+  font-family: var(--font-head);
+  font-size: var(--h2-section, clamp(26px, 3.1vw, 36px));
+  font-weight: var(--h2-section-weight, 800);
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  margin: 10px 0 10px;
+}
+
+.subcopy {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text2);
+  margin: 0 0 22px;
+  max-width: 420px;
+}
+
+/* Compact Uppercase Click-to-Expand List */
+.compactList {
+  width: 100%;
+  max-width: 460px;
+  border-top: 1px solid var(--border);
+}
+
+.compactRow {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 13px 2px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.22s ease;
+}
+
+.compactRow:hover,
+.compactRowOpen {
+  border-bottom-color: var(--accent);
+}
+
+.rowHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.rowLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.rowNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text3);
+  flex-shrink: 0;
+  transition: color 0.22s ease;
+}
+
+.compactRow:hover .rowNum,
+.compactRowOpen .rowNum {
+  color: var(--accent);
+}
+
+.rowTitle {
+  font-family: var(--font-head);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.rowToggle {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text3);
+  width: 22px;
+  text-align: center;
+  flex-shrink: 0;
+  transition: color 0.22s ease;
+}
+
+.compactRowOpen .rowToggle {
+  color: var(--accent);
+}
+
+.rowCollapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.28s var(--ease), opacity 0.22s ease;
+}
+
+.compactRowOpen .rowCollapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.rowCollapseInner {
+  overflow: hidden;
+}
+
+.rowInfo {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text2);
+  margin: 8px 0 2px;
+  padding-left: 25px;
+}
+
+/* Right Column: Pure Transparent Cobe Globe Stage */
+.rightColumn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: transparent;
+}
+
+.globeStage {
+  width: min(100%, 420px);
+  background: transparent;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .subcopy,
+  .compactList {
+    max-width: none;
+  }
+
+  .globeStage {
+    width: min(100%, 340px);
+    margin: 0 auto;
+  }
+}

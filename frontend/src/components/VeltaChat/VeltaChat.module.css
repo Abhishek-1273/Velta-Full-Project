@@ -3,7 +3,7 @@
   position: fixed;
   bottom: 20px;
   right: 20px;
-  z-index: 9999;
+  z-index: var(--z-floating);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -15,21 +15,21 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: var(--accent, #D4AF37);
+  background: var(--accent, #3b82f6);
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #000;
-  box-shadow: 0 4px 20px rgba(212, 175, 55, 0.25);
-  transition: all 0.25s ease;
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(59, 130, 246, 0.25);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   position: relative;
   flex-shrink: 0;
 }
 .fab:hover {
   transform: scale(1.08);
-  box-shadow: 0 6px 28px rgba(212, 175, 55, 0.45);
+  box-shadow: 0 6px 28px rgba(59, 130, 246, 0.45);
 }
 .fabIcon {
   width: 30px;
@@ -81,7 +81,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 14px;
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.08), rgba(212, 175, 55, 0.02));
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.08), rgba(59, 130, 246, 0.02));
   border-bottom: 1px solid var(--border);
   flex-shrink: 0;
 }
@@ -90,7 +90,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent, #D4AF37), var(--accent3, #aa7c11));
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent3, #1d4ed8));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -117,7 +117,7 @@
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  transition: all 0.2s;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 .closeBtn:hover { background: rgba(255,255,255,0.15); color: var(--text); }
 
@@ -142,7 +142,7 @@
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent, #D4AF37), var(--accent3, #aa7c11));
+  background: linear-gradient(135deg, var(--accent, #3b82f6), var(--accent3, #1d4ed8));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -164,7 +164,7 @@
   border: 1px solid var(--border);
 }
 .msgUser .msgBubble {
-  background: var(--accent, #D4AF37);
+  background: var(--accent, #3b82f6);
   color: #000;
   border-bottom-right-radius: 4px;
   font-weight: 500;
@@ -218,18 +218,18 @@
   flex-shrink: 0;
 }
 .quickBtn {
-  background: rgba(212,175,55,0.06);
-  border: 1px solid rgba(212,175,55,0.2);
-  color: var(--accent, #D4AF37);
+  background: rgba(59, 130, 246, 0.08);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  color: var(--accent, #3b82f6);
   border-radius: 100px;
   padding: 4px 10px;
   font-size: 10.5px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   white-space: nowrap;
 }
-.quickBtn:hover { background: rgba(212,175,55,0.12); border-color: rgba(212,175,55,0.35); }
+.quickBtn:hover { background: rgba(59, 130, 246, 0.15); border-color: rgba(59, 130, 246, 0.35); }
 
 /* Input */
 .inputWrap {
@@ -263,7 +263,7 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--accent, #D4AF37);
+  background: var(--accent, #3b82f6);
   border: none;
   cursor: pointer;
   display: flex;
@@ -272,9 +272,9 @@
   color: #000;
   flex-shrink: 0;
   font-size: 13px;
-  transition: all 0.2s;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
-.sendBtn:hover:not(.sendDisabled) { transform: scale(1.08); background: var(--accent2, #f3e5ab); }
+.sendBtn:hover:not(.sendDisabled) { transform: scale(1.08); background: var(--accent2, #93c5fd); }
 .sendDisabled { background: var(--bg3); color: var(--text3); cursor: not-allowed; }
 
 /* Footer */

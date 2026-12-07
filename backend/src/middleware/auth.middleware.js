@@ -3,25 +3,39 @@ import User from '../models/User.model.js';
 
 export const protect = async (req, res, next) => {
     try {
-        // Read token from httpOnly cookie
         const token = req.cookies?.token;
 
         if (!token) {
             return res.status(401).json({ success: false, message: 'Not authenticated. Please sign in.' });
         }
 
-        // Verify token
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET, {
+            algorithms: ['HS256'],
+        });
 
-        // Attach user to request
         const user = await User.findById(decoded.id);
         if (!user) {
             return res.status(401).json({ success: false, message: 'User no longer exists.' });
         }
 
+        // Enforce global session invalidation when credentials change or sessions are revoked
+        if ((decoded.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+            return res.status(401).json({ success: false, message: 'Session expired. Please sign in again.' });
+        }
+
         req.user = user;
         next();
-    } catch (err) {
+    } catch (_err) {
         return res.status(401).json({ success: false, message: 'Invalid or expired token. Please sign in again.' });
     }
+};
+
+export const requireAdmin = (req, res, next) => {
+    if (!req.user || req.user.role !== 'admin') {
+        return res.status(403).json({
+            success: false,
+            message: 'Founder / Admin privileges required.',
+        });
+    }
+    return next();
 };

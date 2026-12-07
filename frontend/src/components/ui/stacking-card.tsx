@@ -1,6 +1,4 @@
-"use client";
-
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -48,7 +46,7 @@ export interface StackingCardProps {
 }
 
 const themeClassMap: Record<string, string> = {
-  whatsflow: styles.cardWhatsflow,
+  kinflow: styles.cardKinflow,
   docket14: styles.cardDocket14,
   kin: styles.cardKin,
 };
@@ -95,10 +93,10 @@ function renderStyledTitle(title: string, accent?: string) {
   }
 
   // Automatic split for designated showcase brands
-  if (title === "WhatsFlow") {
+  if (title === "PropVia") {
     return (
       <>
-        Whats<span className={styles.titleAccent}>Flow</span>
+        Prop<span className={styles.titleAccent}>Via</span>
       </>
     );
   }
@@ -121,9 +119,9 @@ function renderStyledTitle(title: string, accent?: string) {
 }
 
 /**
- * 3D Interactive Tilt Card Image with Dynamic Specular Glare & Depth Reflection
+ * Clean 2D Luxury Card Image Display (Zero 3D Tilt / Zero Distortion)
  */
-function Card3DImage({
+function CardDisplayImage({
   src,
   alt,
   priority,
@@ -132,85 +130,15 @@ function Card3DImage({
   alt: string;
   priority?: boolean;
 }) {
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const [tilt, setTilt] = useState({
-    rotX: 0,
-    rotY: 0,
-    glareX: 50,
-    glareY: 50,
-    glareOpacity: 0,
-    isHovered: false,
-  });
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Disable 3D tilt calculations on mobile touch devices
-    if (typeof window !== "undefined" && window.innerWidth <= 860) return;
-    const el = boxRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const px = (x / rect.width) * 2 - 1;
-    const py = (y / rect.height) * 2 - 1;
-
-    setTilt({
-      rotX: -py * 8,
-      rotY: px * 9,
-      glareX: (x / rect.width) * 100,
-      glareY: (y / rect.height) * 100,
-      glareOpacity: 0.35,
-      isHovered: true,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({
-      rotX: 0,
-      rotY: 0,
-      glareX: 50,
-      glareY: 50,
-      glareOpacity: 0,
-      isHovered: false,
-    });
-  };
-
   return (
-    <div
-      ref={boxRef}
-      className={styles.tiltOuter}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-    >
-      <div
-        className={styles.tiltInner}
-        style={{
-          transform: `perspective(1100px) rotateX(${tilt.rotX}deg) rotateY(${tilt.rotY}deg) scale3d(${
-            tilt.isHovered ? 1.02 : 1
-          }, ${tilt.isHovered ? 1.02 : 1}, 1)`,
-          transition: tilt.isHovered
-            ? "transform 0.08s ease-out"
-            : "transform 0.45s cubic-bezier(0.23, 1, 0.32, 1)",
-        }}
-      >
-        <div className={styles.imgBezel}>
-          <img
-            src={src}
-            alt={alt}
-            className={styles.cardImg}
-            loading={priority ? "eager" : "lazy"}
-          />
-
-          {/* Dynamic Specular Light Glare */}
-          <div
-            className={styles.glareLayer}
-            style={{
-              background: `radial-gradient(circle at ${tilt.glareX}% ${tilt.glareY}%, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255) 65%)`,
-              opacity: tilt.glareOpacity,
-            }}
-            aria-hidden="true"
-          />
-        </div>
-      </div>
+    <div className={styles.imgBezel}>
+      <img
+        src={src}
+        alt={alt}
+        className={styles.cardImg}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+      />
     </div>
   );
 }
@@ -223,6 +151,9 @@ export default function StackingCard({
   subtitle = "Production-ready platforms, automation engines, and custom applications engineered by VeltaZ.",
 }: StackingCardProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
+  const eyebrowRef = useRef<HTMLDivElement | null>(null);
+  const cardWrappersRef = useRef<(HTMLDivElement | null)[]>([]);
   const cardsRef = useRef<(HTMLElement | null)[]>([]);
 
   const n = projects.length;
@@ -232,102 +163,146 @@ export default function StackingCard({
 
     const container = containerRef.current;
     const cards = cardsRef.current.filter(Boolean) as HTMLElement[];
+    const wrappers = cardWrappersRef.current.filter(Boolean) as HTMLElement[];
 
     if (!container || cards.length === 0) return;
 
     const mm = gsap.matchMedia();
 
-    // ── DESKTOP ONLY (> 860px): Luxury Pinned Stacking Scroll ──
-    mm.add("(min-width: 861px)", () => {
-      // Cards start anchored with transform-origin at center
-      // Inactive upcoming cards start with autoAlpha: 0 so they NEVER peek from the bottom
-      cards.forEach((card, idx) => {
-        gsap.set(card, {
-          yPercent: idx === 0 ? 0 : 130,
-          y: 0,
-          autoAlpha: idx === 0 ? 1 : 0,
-          opacity: idx === 0 ? 1 : 0,
-          scale: 1,
-          zIndex: idx + 1,
-          transformOrigin: "50% 50%",
-        });
+    // ── DESKTOP ONLY (> 960px, aligned with CSS @media (min-width: 961px)) ──
+    // Flow:
+    // 1. As user scrolls down, the eyebrow pill exits/fades upward out of view.
+    // 2. Exactly when the Heading hits the top (~78px, right under navbar), the screen stops (pins)!
+    // 3. At this moment: Pill is gone, Heading is at top, full card is 100% visible on screen.
+    // 4. Sliding begins strictly along X-axis at exact center height:
+    //    - Card 1 glides horizontally from the LEFT over Card 0.
+    //    - Card 2 glides horizontally from the RIGHT over Card 1.
+    //    - Card 3 rests cleanly with dedicated holding duration.
+    mm.add("(min-width: 961px)", () => {
+      // Clear any leftover inline transforms
+      cards.forEach((card) => {
+        gsap.set(card, { clearProps: "all" });
       });
+      wrappers.forEach((wrapper) => {
+        gsap.set(wrapper, { clearProps: "all" });
+      });
+      if (eyebrowRef.current) {
+        gsap.set(eyebrowRef.current, { clearProps: "all" });
+      }
 
-      const DWELL_TIME = 0.7; // Generous reading hold for each card
-      const TRANSITION_TIME = 1.0; // Smooth transition duration between cards
-      const scrollDistance = (n - 1) * 1200 + 800;
+      // Initial States
+      gsap.set(cards[0], { xPercent: 0, scale: 1, opacity: 1, rotate: 0, pointerEvents: "auto" });
+      if (cards[1]) {
+        gsap.set(cards[1], { xPercent: -120, scale: 0.98, opacity: 0, rotate: 0, pointerEvents: "none" });
+      }
+      if (cards[2]) {
+        gsap.set(cards[2], { xPercent: 120, scale: 0.98, opacity: 0, rotate: 0, pointerEvents: "none" });
+      }
 
+      // Pill exit scrub: as heading approaches 78px, pill smoothly exits screen
+      if (eyebrowRef.current && headingRef.current) {
+        gsap.to(eyebrowRef.current, {
+          opacity: 0,
+          y: -35,
+          ease: "none",
+          scrollTrigger: {
+            trigger: headingRef.current,
+            start: "top 220px",
+            end: "top 78px",
+            scrub: true,
+          },
+        });
+      }
+
+      const headingEl = headingRef.current;
       const tl = gsap.timeline({
         scrollTrigger: {
-          trigger: container,
-          start: "top top",
-          end: () => `+=${scrollDistance}`,
-          pin: true,
+          trigger: headingEl || container,
+          pin: container,
           pinSpacing: true,
-          scrub: 0.35,
+          start: "top 78px",
+          end: "+=3400",
+          scrub: 1,
+          anticipatePin: 1,
           invalidateOnRefresh: true,
         },
       });
 
-      // 1. Initial dwell buffer on Card 0: perfectly stable when entering OR scrolling back up
-      tl.to({}, { duration: DWELL_TIME }, 0);
-      let currentTime = DWELL_TIME;
+      // 1. Initial deliberate pause on Card 0 (KinFlow)
+      tl.to({}, { duration: 0.8 });
 
-      // 2. Sequential card landings with equal dwell on every single card
-      for (let i = 1; i < n; i++) {
-        const incomingCard = cards[i];
-        const stepStart = currentTime;
+      // 2. Card 1 (Docket14) glides in horizontally from the EXACT LEFT
+      if (cards[1]) {
+        tl.to(cards[1], {
+          xPercent: 0,
+          scale: 1,
+          opacity: 1,
+          pointerEvents: "auto",
+          duration: 1.6,
+          ease: "power2.out",
+        }, "+=0");
 
-        // Incoming card becomes 100% opaque at stepStart and slides in as a solid opaque card
-        tl.fromTo(
-          incomingCard,
-          {
-            yPercent: 130,
-            autoAlpha: 1,
-            opacity: 1,
-            scale: 0.98,
-          },
-          {
-            yPercent: 0,
-            autoAlpha: 1,
-            opacity: 1,
-            scale: 1,
-            duration: TRANSITION_TIME,
-            ease: "power1.inOut",
-          },
-          stepStart
-        );
-
-        // Previous cards scale down from center (0.94, 0.88)
-        for (let j = 0; j < i; j++) {
-          const depth = i - j;
-          tl.to(
-            cards[j],
-            {
-              scale: Math.max(0.88, 1 - depth * 0.06),
-              duration: TRANSITION_TIME,
-              ease: "power1.inOut",
-            },
-            stepStart
-          );
+        if (cards[0]) {
+          tl.to(cards[0], {
+            scale: 0.96,
+            opacity: 0.65,
+            pointerEvents: "none",
+            duration: 1.6,
+            ease: "power2.out",
+          }, "<");
         }
 
-        currentTime = stepStart + TRANSITION_TIME;
+        // Deliberate hold pause for Card 1 so the user reads it comfortably ("wait ho ho k")
+        tl.to({}, { duration: 1.3 });
+      }
 
-        // Equal reading dwell for this card!
-        tl.to({}, { duration: DWELL_TIME }, currentTime);
-        currentTime += DWELL_TIME;
+      // 3. Card 2 (KIN Property) glides in horizontally from the EXACT RIGHT
+      if (cards[2]) {
+        tl.to(cards[2], {
+          xPercent: 0,
+          scale: 1,
+          opacity: 1,
+          pointerEvents: "auto",
+          duration: 1.6,
+          ease: "power2.out",
+        }, "+=0");
+
+        if (cards[1]) {
+          tl.to(cards[1], {
+            scale: 0.96,
+            opacity: 0.65,
+            pointerEvents: "none",
+            duration: 1.6,
+            ease: "power2.out",
+          }, "<");
+        }
+
+        if (cards[0]) {
+          tl.to(cards[0], {
+            scale: 0.92,
+            opacity: 0.35,
+            duration: 1.6,
+            ease: "power2.out",
+          }, "<");
+        }
+
+        // 4. CRITICAL: Dedicated Hold for Card 3 (KIN Property)
+        // Ensures Card 3 stays 100% visible, centered, and settled before unpinning!
+        tl.to({}, { duration: 1.6 });
       }
     });
 
-    // ── MOBILE ONLY (<= 860px): Zero Pinning, Pure Clean Document Flow ──
-    // Clear all GSAP inline transforms/opacities so CSS presents cards naturally
-    mm.add("(max-width: 860px)", () => {
+    // ── MOBILE & TABLET (<= 960px): Clean Natural Flow ──
+    mm.add("(max-width: 960px)", () => {
       cards.forEach((card) => {
-        gsap.set(card, {
-          clearProps: "all",
-        });
+        gsap.set(card, { clearProps: "all" });
       });
+      wrappers.forEach((wrapper) => {
+        gsap.set(wrapper, { clearProps: "all" });
+      });
+      if (eyebrowRef.current) {
+        gsap.set(eyebrowRef.current, { clearProps: "all" });
+      }
     });
 
     return () => {
@@ -342,13 +317,15 @@ export default function StackingCard({
         {(eyebrow || heading) && (
           <header className={styles.header}>
             {eyebrow && (
-              <div className={styles.eyebrowWrap}>
-                <span className={styles.eyebrowLine} />
+              <div ref={eyebrowRef} className={styles.eyebrowWrap}>
                 <span className={styles.eyebrow}>{eyebrow}</span>
-                <span className={styles.eyebrowLine} />
               </div>
             )}
-            {heading && <h2 className={styles.heading}>{heading}</h2>}
+            {heading && (
+              <h2 ref={headingRef} className={styles.heading}>
+                {heading}
+              </h2>
+            )}
             {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
           </header>
         )}
@@ -358,111 +335,119 @@ export default function StackingCard({
             const padI = i + 1 < 10 ? `0${i + 1}` : `${i + 1}`;
             const padTotal = n < 10 ? `0${n}` : `${n}`;
             const cardThemeClass =
-              themeClassMap[project.themeKey || "whatsflow"] ||
-              styles.cardWhatsflow;
+              themeClassMap[project.themeKey || "kinflow"] ||
+              styles.cardKinflow;
 
             return (
-              <article
+              <div
                 key={`${project.title}-${i}`}
                 ref={(el) => {
-                  cardsRef.current[i] = el;
+                  cardWrappersRef.current[i] = el;
                 }}
-                className={`${styles.card} ${cardThemeClass}`}
+                className={styles.cardWrapper}
+                style={{ "--card-i": i } as React.CSSProperties}
               >
-                {/* Header: Title on Left, Category Pill, Counter on Right */}
-                <div className={styles.cardHead}>
-                  <div className={styles.cardTitleGroup}>
-                    <h3 className={styles.cardTitle}>
-                      {renderStyledTitle(project.title, project.titleAccent)}
-                    </h3>
-                    {project.kicker && (
-                      <span className={styles.cardCategory}>
-                        {project.kicker}
-                      </span>
-                    )}
-                  </div>
-                  <span className={styles.cardCounter}>
-                    {padI} / {padTotal}
-                  </span>
-                </div>
-
-                {/* Body: 2-Column Responsive Bento */}
-                <div className={styles.cardBody}>
-                  <div className={styles.cardLeft}>
-                    {/* Clear 1-Line Description */}
-                    <p className={styles.cardDesc}>{project.description}</p>
-
-                    {/* Attractive 2x2 Bento Micro-Cards for Key Features */}
-                    {project.features && project.features.length > 0 && (
-                      <div className={styles.featuresSection}>
-                        <span className={styles.featuresHeading}>
-                          KEY CAPABILITIES
+                <article
+                  ref={(el) => {
+                    cardsRef.current[i] = el;
+                  }}
+                  className={`${styles.card} ${cardThemeClass}`}
+                >
+                  {/* Header: Title on Left, Category Pill, Counter on Right */}
+                  <div className={styles.cardHead}>
+                    <div className={styles.cardTitleGroup}>
+                      <h3 className={styles.cardTitle}>
+                        {renderStyledTitle(project.title, project.titleAccent)}
+                      </h3>
+                      {project.kicker && (
+                        <span className={styles.cardCategory}>
+                          {project.kicker}
                         </span>
-                        <div className={styles.featuresGrid}>
-                          {project.features.map((item, fIdx) => {
-                            const isObj = typeof item === "object" && item !== null;
-                            const featureObj = isObj ? (item as StackingFeature) : null;
-                            const title = featureObj
-                              ? featureObj.title || featureObj.text || ""
-                              : (item as string);
-                            const desc = featureObj?.desc;
-                            const icon = featureObj?.icon;
+                      )}
+                    </div>
+                    <span className={styles.cardCounter}>
+                      {padI} / {padTotal}
+                    </span>
+                  </div>
 
-                            return (
-                              <div key={fIdx} className={styles.featureCard}>
-                                <span className={styles.featureIconBadge}>
-                                  {getFeatureIcon(icon)}
-                                </span>
-                                <div className={styles.featureContent}>
-                                  <span className={styles.featureTitle}>
-                                    {title}
+                  {/* Body: 2-Column Responsive Bento */}
+                  <div className={styles.cardBody}>
+                    <div className={styles.cardLeft}>
+                      {/* Clear 1-Line Description */}
+                      <p className={styles.cardDesc}>{project.description}</p>
+
+                      {/* Attractive 2x2 Bento Micro-Cards for Key Features */}
+                      {project.features && project.features.length > 0 && (
+                        <div className={styles.featuresSection}>
+                          <span className={styles.featuresHeading}>
+                            KEY CAPABILITIES
+                          </span>
+                          <div className={styles.featuresGrid}>
+                            {project.features.map((item, fIdx) => {
+                              const isObj = typeof item === "object" && item !== null;
+                              const featureObj = isObj ? (item as StackingFeature) : null;
+                              const title = featureObj
+                                ? featureObj.title || featureObj.text || ""
+                                : (item as string);
+                              const desc = featureObj?.desc;
+                              const icon = featureObj?.icon;
+
+                              return (
+                                <div key={fIdx} className={styles.featureCard}>
+                                  <span className={styles.featureIconBadge}>
+                                    {getFeatureIcon(icon)}
                                   </span>
-                                  {desc && (
-                                    <span className={styles.featureDesc}>
-                                      {desc}
+                                  <div className={styles.featureContent}>
+                                    <span className={styles.featureTitle}>
+                                      {title}
                                     </span>
-                                  )}
+                                    {desc && (
+                                      <span className={styles.featureDesc}>
+                                        {desc}
+                                      </span>
+                                    )}
+                                  </div>
                                 </div>
-                              </div>
-                            );
-                          })}
+                              );
+                            })}
+                          </div>
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Bottom Action Row */}
-                    <div className={styles.cardActionRow}>
-                      {(project.url || project.cta) &&
-                        (project.url?.startsWith("/") ? (
-                          <Link to={project.url || "/"} className={styles.cardBtn}>
-                            {project.cta || "Explore Project →"}
-                          </Link>
-                        ) : (
-                          <a
-                            href={project.url || "#"}
-                            className={styles.cardBtn}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            {project.cta || "Explore Project →"}
-                          </a>
-                        ))}
-                      <span className={styles.liveStatusBadge}>
-                        <span className={styles.statusDot} />
-                        {project.badge || "LIVE SYSTEM"}
-                      </span>
+                      {/* Bottom Action Row */}
+                      <div className={styles.cardActionRow}>
+                        {(project.url || project.cta) &&
+                          (project.url?.startsWith("/") ? (
+                            <Link to={project.url || "/"} className={styles.cardBtn}>
+                              {project.cta || "Explore Project →"}
+                            </Link>
+                          ) : (
+                            <a
+                              href={project.url || "#"}
+                              className={styles.cardBtn}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {project.cta || "Explore Project →"}
+                            </a>
+                          ))}
+                        <span className={styles.liveStatusBadge}>
+                          <span className={styles.statusDot} />
+                          {project.badge || "LIVE SYSTEM"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.cardRight}>
+                      <CardDisplayImage
+                        src={project.link}
+                        alt={project.title}
+                        priority={i === 0}
+                      />
                     </div>
                   </div>
-
-                  <div className={styles.cardRight}>
-                    <Card3DImage
-                      src={project.link}
-                      alt={project.title}
-                      priority={i === 0}
-                    />
-                  </div>
-                </div>
-              </article>
+                </article>
+              </div>
             );
           })}
         </div>

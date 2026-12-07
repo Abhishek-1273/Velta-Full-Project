@@ -1,8 +1,5 @@
 import { Contact, PROJECT_TYPES, BUDGET_RANGES, TIMELINES } from '../models/Contact.model.js';
 import { Resend } from 'resend';
-import dotenv from 'dotenv'
-
-dotenv.config()
 
 let resendClient = null;
 const getResend = () => {

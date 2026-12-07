@@ -5,7 +5,8 @@ import cookieParser from 'cookie-parser';
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import contactRouter from './routes/contact.routes.js';
-import chatRouter from './routes/chat.routes.js';
+import careersRouter from './routes/careers.routes.js';
+import adminRouter from './routes/admin.routes.js';
 
 // Validate Environment Variables on Startup
 const FATAL_ENV = ['MONGO_URI', 'JWT_SECRET'];
@@ -19,7 +20,6 @@ if (missingFatal.length) {
 const optionalServices = [
     { key: 'RESEND_API_KEY', msg: 'Resend API key missing. Email notifications will be disabled.' },
     { key: 'NOTIFY_EMAIL', msg: 'NOTIFY_EMAIL missing. Contact notifications will not be delivered.' },
-    { key: 'GROQ_API_KEY', msg: 'GROQ_API_KEY missing. VeltaZ AI Chatbot will be unavailable.' },
 ];
 optionalServices.forEach(({ key, msg }) => {
     if (!process.env[key]) {
@@ -44,8 +44,8 @@ app.use((_req, res, next) => {
     next();
 });
 
-// Connect Database
-connectDB();
+// Connect Database before accepting traffic
+await connectDB();
 
 // CORS Configuration - restrict to official production domains, configured CLIENT_URL, and localhost
 const configuredOrigins = (process.env.CLIENT_URL || '')
@@ -74,17 +74,21 @@ app.use(cors({
     credentials: true,
 }));
 
-// Body & Cookie Parsing
-app.use(express.json({ limit: '1mb' }));
+// Body & Cookie Parsing (Careers uses its own scoped 8MB JSON limit for 5MB resumes)
+const defaultJsonParser = express.json({ limit: '1mb' });
+app.use((req, res, next) => {
+    if (req.path.startsWith('/api/careers')) return next();
+    return defaultJsonParser(req, res, next);
+});
 app.use(cookieParser());
 
 // Rate Limiters
-// 1. Sign-in Rate Limiter (20 attempts per 15 min)
+// Sign-in Rate Limiter (20 attempts per 15 min)
 const authAttempts = new Map();
 const AUTH_WINDOW = 15 * 60 * 1000;
 const AUTH_LIMIT = 20;
 
-app.use('/api/auth/signin', (req, res, next) => {
+app.use(['/api/auth/signin', '/api/auth/bootstrap'], (req, res, next) => {
     const ip = req.ip;
     const now = Date.now();
     const rec = authAttempts.get(ip);
@@ -105,58 +109,35 @@ app.use('/api/auth/signin', (req, res, next) => {
     next();
 });
 
-// 2. Contact Form Rate Limiter (5 submissions per 15 min per IP to prevent spam & protect Resend quota)
+// Shared IP Rate Limiter Factory (5 submissions per 15 min per IP)
+const RATE_WINDOW_MS = 15 * 60 * 1000;
 const contactLimits = new Map();
-const CONTACT_WINDOW = 15 * 60 * 1000;
-const CONTACT_LIMIT = 5;
+const careerLimits = new Map();
 
-app.use('/api/contact', (req, res, next) => {
+const createPostRateLimiter = (store, limit, label) => (req, res, next) => {
     if (req.method !== 'POST') return next();
     const ip = req.ip;
     const now = Date.now();
-    const rec = contactLimits.get(ip);
+    const rec = store.get(ip);
 
     if (rec && now < rec.resetAt) {
-        if (rec.count >= CONTACT_LIMIT) {
+        if (rec.count >= limit) {
             const wait = Math.ceil((rec.resetAt - now) / 60000);
             return res.status(429).json({
                 success: false,
-                message: `Too many submissions. Please wait ${wait} minute${wait !== 1 ? 's' : ''} before submitting another inquiry.`,
+                message: `Too many ${label}. Please wait ${wait} minute${wait !== 1 ? 's' : ''} before trying again.`,
             });
         }
         rec.count++;
     } else {
-        contactLimits.set(ip, { count: 1, resetAt: now + CONTACT_WINDOW });
+        store.set(ip, { count: 1, resetAt: now + RATE_WINDOW_MS });
     }
 
     next();
-});
+};
 
-// 3. Chat Rate Limiter (30 requests per 10 min per IP)
-const chatLimits = new Map();
-const CHAT_WINDOW = 10 * 60 * 1000;
-const CHAT_LIMIT = 30;
-
-app.use('/api/chat', (req, res, next) => {
-    const ip = req.ip;
-    const now = Date.now();
-    const rec = chatLimits.get(ip);
-
-    if (rec && now < rec.resetAt) {
-        if (rec.count >= CHAT_LIMIT) {
-            const wait = Math.ceil((rec.resetAt - now) / 60000);
-            return res.status(429).json({
-                success: false,
-                message: `Too many chat requests. Please try again in ${wait} minute${wait !== 1 ? 's' : ''}.`,
-            });
-        }
-        rec.count++;
-    } else {
-        chatLimits.set(ip, { count: 1, resetAt: now + CHAT_WINDOW });
-    }
-
-    next();
-});
+app.use('/api/contact', createPostRateLimiter(contactLimits, 5, 'submissions'));
+app.use('/api/careers', createPostRateLimiter(careerLimits, 5, 'applications'));
 
 // Periodic Rate Limiter Memory Cleanup (Prevents unbounded memory leak)
 const pruneExpiredRateLimits = (map) => {
@@ -171,7 +152,7 @@ const pruneExpiredRateLimits = (map) => {
 const cleanupInterval = setInterval(() => {
     pruneExpiredRateLimits(authAttempts);
     pruneExpiredRateLimits(contactLimits);
-    pruneExpiredRateLimits(chatLimits);
+    pruneExpiredRateLimits(careerLimits);
 }, 10 * 60 * 1000);
 
 if (cleanupInterval.unref) {
@@ -181,7 +162,8 @@ if (cleanupInterval.unref) {
 // Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/contact', contactRouter);
-app.use('/api/chat', chatRouter);
+app.use('/api/careers', careersRouter);
+app.use('/api/admin', adminRouter);
 
 // Health Check
 app.get('/', (_req, res) => {
@@ -206,6 +188,30 @@ app.use((err, req, res, _next) => {
 
 // Start Server
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT} [${process.env.NODE_ENV || 'development'}]`);
 });
+
+// Graceful Shutdown
+const handleShutdown = async (signal) => {
+    console.log(`\n[SHUTDOWN] ${signal} signal received. Closing HTTP server...`);
+    server.close(async () => {
+        console.log('[SHUTDOWN] HTTP server closed.');
+        try {
+            const mongoose = (await import('mongoose')).default;
+            await mongoose.disconnect();
+            console.log('[SHUTDOWN] Database connection closed.');
+        } catch (err) {
+            console.error('[SHUTDOWN] Error closing database connection:', err.message);
+        }
+        process.exit(0);
+    });
+
+    setTimeout(() => {
+        console.error('[SHUTDOWN] Forceful shutdown initiated after timeout.');
+        process.exit(1);
+    }, 10000).unref();
+};
+
+process.on('SIGTERM', () => handleShutdown('SIGTERM'));
+process.on('SIGINT', () => handleShutdown('SIGINT'));

@@ -1,100 +1,6 @@
 // veltaKnowledge.js — Role-Based Knowledge Engine for VeltaZ AI
 // Completely client-side, zero external API keys needed, instant and 100% reliable.
 
-export const VELTA_KNOWLEDGE = {
-  company: {
-    name: "VeltaZ",
-    tagline: "Business Growth & Digital Systems Partner",
-    headquarters: "Pune, Maharashtra, India",
-    reach: "Remote-first with clients across India, the Middle East, UK, and globally.",
-    email: "support@veltalabs.net",
-    whatsapp: "+91 9960240648",
-    whatsappLink: "https://wa.me/919960240648?text=Hi%20VeltaZ%2C%20I%20have%20an%20inquiry.",
-    website: "https://veltalabs.net",
-    philosophy: "Understand First. Build with Purpose. We diagnose business bottlenecks first and build custom software and growth systems with zero template bloat."
-  },
-  founders: [
-    {
-      name: "Dhruv",
-      role: "Co-Founder & CEO",
-      focus: "Business Growth, Marketing & Client Strategy. Aligns custom software ecosystems with real-world scaling goals."
-    },
-    {
-      name: "Arman",
-      role: "Co-Founder & CTO",
-      focus: "Ultra-secure backend infrastructures, custom APIs, high-performance databases, and system architecture."
-    },
-    {
-      name: "Abhishek",
-      role: "Co-Founder & CPO",
-      focus: "Product Perfection, High-Fidelity UX/UI design, and bridging backend logic with world-class user experiences."
-    }
-  ],
-  products: [
-    {
-      name: "WhatsFlow",
-      tag: "WhatsApp Lead Automation",
-      desc: "An intelligent lead-management engine that captures incoming WhatsApp leads 24/7, sends instant AI auto-replies, round-robin routes leads to agents, and eliminates drop-off.",
-      pricing: {
-        starter: "₹9,999 setup + ₹1,499/month",
-        growth: "₹19,999 setup + ₹2,999/month (Most Popular ⭐)",
-        enterprise: "₹29,999 setup + ₹5,999/month",
-        custom: "Starts at ₹4,999 consultation"
-      },
-      link: "/whatsflow"
-    },
-    {
-      name: "Docket14",
-      tag: "Legal Practice Management",
-      desc: "A modern practice management SaaS for law firms and advocates — manages case transition logs, hearings history, associate task matrices, and client notification vaults.",
-      link: "/docket14"
-    },
-    {
-      name: "KIN Property",
-      tag: "Real Estate Listing Portal & CRM",
-      desc: "A luxury property management and listing portal with virtual video tours, verified listings, and an integrated agency admin CRM.",
-      link: "/kin-property"
-    }
-  ],
-  services: [
-    {
-      title: "Website Development",
-      desc: "Custom React/Next.js platforms built for speed, conversion, and Lighthouse 98%+ Core Web Vitals.",
-      link: "/website-development"
-    },
-    {
-      title: "Mobile Applications",
-      desc: "Cross-platform iOS & Android mobile apps engineered with 60fps animations, offline sync, and secure APIs.",
-      link: "/mobile-app-development"
-    },
-    {
-      title: "Automation Systems",
-      desc: "Frictionless n8n pipelines, WhatsApp lead routing, webhook syncs, and zero manual data entry.",
-      link: "/automation-systems"
-    },
-    {
-      title: "SEO & Google Profile",
-      desc: "Google 1st page keyword ranking, Google Business Profile (GBP) management, and high-intent editorial content.",
-      link: "/seo-blogging-google-business-profile"
-    },
-    {
-      title: "Performance Marketing",
-      desc: "Data-driven ad campaigns connected directly with automated WhatsApp lead qualifiers.",
-      link: "/performance-marketing"
-    },
-    {
-      title: "Content Studio & Social Media",
-      desc: "Reels, video creation, personal branding, and high-engagement social media campaigns.",
-      link: "/content"
-    },
-    {
-      title: "Custom Business Software & CRMs",
-      desc: "Private agency portals, internal CRM dashboards, and docket systems engineered around your daily operational workflow.",
-      link: "/contact"
-    }
-  ]
-}
-
 export function getVeltaResponse(input = "") {
   const query = input.toLowerCase().trim()
 
@@ -103,33 +9,33 @@ export function getVeltaResponse(input = "") {
     return (
       "Hi there! I am VeltaZ AI — your virtual guide to VeltaZ.\n\n" +
       "I can help you with:\n" +
-      "• Our Products (WhatsFlow, Docket14, KIN Property)\n" +
+      "• Our Products (PropVia, Docket14, KIN Property)\n" +
       "• Services (Websites, Custom CRMs, Automation, SEO)\n" +
-      "• WhatsFlow Pricing & Plans\n" +
+      "• PropVia Real-Estate App & Plans\n" +
       "• Booking a Live Demo or Free Consultation\n\n" +
       "What would you like to explore today?"
     )
   }
 
-  // 2. WHATSFLOW & PRICING
-  if (/whatsflow|whatsapp|pricing|price|cost|charges|plan|fee|kitna/.test(query)) {
+  // 2. PROPVIA & PRICING
+  if (/propvia|kinflow|whatsflow|whatsapp|pricing|price|cost|charges|plan|fee|kitna/.test(query)) {
     if (/pricing|price|cost|charges|plan|fee|kitna/.test(query) && !/service|website|custom/.test(query)) {
       return (
-        "💼 **VeltaZ & WhatsFlow Pricing:**\n\n" +
-        "Every business has unique team sizes, lead volume, and workflow integrations:\n\n" +
-        "• **WhatsFlow Platform:** Flexible onboarding tiers tailored to your active representative count and message volume.\n" +
+        "💼 **VeltaZ & PropVia Pricing:**\n\n" +
+        "Every agency and business has unique team sizes, lead volume, and workflow integrations:\n\n" +
+        "• **PropVia Real-Estate App:** Tailored onboarding for property teams, local zones, and broker counts.\n" +
         "• **Custom Software & Websites:** Milestone-based quotes scoped around your exact operational requirements.\n\n" +
         "To get an exact quote and schedule a live demo, chat directly with our team on [WhatsApp (+91 9960240648)](https://wa.me/919960240648) or submit an inquiry on our [Contact Page](/contact)!"
       )
     }
 
     return (
-      "⚡ **WhatsFlow — WhatsApp Lead Automation:**\n\n" +
-      "WhatsFlow turns WhatsApp into your highest-converting sales engine:\n" +
-      "• **Lead Capture:** Automatically saves incoming chats into a clean database.\n" +
-      "• **24/7 AI Auto-Replies:** Instant contextual responses so no buyer waits.\n" +
-      "• **Round-Robin Assignment:** Equitably assigns leads to team members without overlap.\n" +
-      "• **Analytics:** Real-time visibility into response times and conversion rates.\n\n" +
+      "⚡ **PropVia — Custom Real-Estate Private App:**\n\n" +
+      "PropVia turns WhatsApp into a dedicated real-estate sales engine:\n" +
+      "• **Lead Capture:** Automatically logs incoming buyer inquiries into a clean database.\n" +
+      "• **24/7 AI Auto-Replies:** Instant contextual property responses so no buyer waits.\n" +
+      "• **Locality Routing:** Assigns inquiries to field brokers by zone without overlap.\n" +
+      "• **Analytics:** Real-time visibility into response times and site-visit conversions.\n\n" +
       "Want to see it in action? Request a [Free Live Demo](/contact)!"
     )
   }
@@ -161,7 +67,7 @@ export function getVeltaResponse(input = "") {
 
     return (
       "🚀 **VeltaZ Products Suite:**\n\n" +
-      "1. **WhatsFlow:** WhatsApp lead-management & auto-routing platform.\n" +
+      "1. **PropVia:** Custom real-estate private lead & broker routing app.\n" +
       "2. **Docket14:** Legal practice and case docket management software.\n" +
       "3. **KIN Property:** Luxury real estate portal and broker CRM.\n\n" +
       "Which product would you like more details on?"
@@ -208,13 +114,13 @@ export function getVeltaResponse(input = "") {
 
     if (/content|social media|reels?|video|studio|insta branding|linkedin branding/.test(query)) {
       return (
-        "🎬 **Content Studio & Social Media Branding:**\n\n" +
+        "🎬 **Content Marketing & Social Media Branding:**\n\n" +
         "We craft viral, authority-building content that scales brand presence:\n" +
         "• High-retention short-form video & Reels editing\n" +
         "• Founder personal branding on LinkedIn & Instagram\n" +
         "• Thumb-stopping motion graphics, scripting & visual design\n" +
         "• Cohesive aesthetic positioning for your brand\n\n" +
-        "Explore our [Content Studio & Social Media](/content)!"
+        "Explore our [Content Marketing & Social Media](/content)!"
       )
     }
 
@@ -257,7 +163,7 @@ export function getVeltaResponse(input = "") {
       "• **[Website Development](/website-development):** Ultra-fast custom React platforms engineered for speed & conversion.\n" +
       "• **[Mobile Applications](/mobile-app-development):** 60fps hybrid iOS & Android apps.\n" +
       "• **[Performance Marketing](/performance-marketing):** High-ROI Meta & Google ad campaigns.\n" +
-      "• **[Content Studio](/content):** Reels, video editing & social media branding.\n" +
+      "• **[Content Marketing](/content):** Reels, video editing & social media branding.\n" +
       "• **[Custom Software & CRMs](/contact):** Agency portals, custom databases & dashboards.\n" +
       "• **[Automation Systems](/automation-systems):** n8n pipelines & WhatsApp routing.\n\n" +
       "Which service would you like to explore?"
@@ -324,7 +230,7 @@ export function getVeltaResponse(input = "") {
     return (
       "Namaste! 🙏 VeltaZ aapke business ko scale karne ke liye custom digital systems banata hai:\n\n" +
       "1. **Fast Websites & Web Apps** (React/Next.js)\n" +
-      "2. **WhatsApp Automation** (WhatsFlow)\n" +
+      "2. **Real-Estate App & Automation** (PropVia)\n" +
       "3. **Custom Software & CRMs** (Internal dashboards)\n" +
       "4. **Google SEO & Ranking** (High-intent leads)\n\n" +
       "Aap humse directly [WhatsApp (+91 9960240648)](https://wa.me/919960240648) par baat kar sakte hain ya [Contact Page](/contact) par project discuss kar sakte hain!"
@@ -334,7 +240,7 @@ export function getVeltaResponse(input = "") {
   // 11. DEFAULT HELPFUL FALLBACK
   return (
     "I'd be glad to help with that! At VeltaZ, we specialize in:\n\n" +
-    "• **WhatsFlow:** WhatsApp lead automation & smart team routing\n" +
+    "• **PropVia:** Custom real-estate private app & broker routing\n" +
     "• **Custom Software:** Web apps, portals, internal CRMs\n" +
     "• **Growth Systems:** Google SEO, paid ad campaigns & automations\n\n" +
     "You can also chat directly with our founders on [WhatsApp (+91 9960240648)](https://wa.me/919960240648) or submit an inquiry on our [Contact Page](/contact)!"

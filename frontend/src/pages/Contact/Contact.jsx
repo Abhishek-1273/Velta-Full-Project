@@ -1,8 +1,11 @@
 import { useState, useRef, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import api from '../../api/api.js'
-import { FaCheck } from 'react-icons/fa'
+import { FaArrowRight, FaCheck } from 'react-icons/fa'
 import CustomSelect from '../../components/CustomSelect/CustomSelect.jsx'
 import FlickCard from '../../components/FlickCard/FlickCard.jsx'
+import EyebrowPill from '../../components/ui/EyebrowPill/EyebrowPill.jsx'
+import { useLenis } from '../../hooks/useLenis.js'
 import styles from './Contact.module.css'
 
 // Contact details already used elsewhere in the project
@@ -78,6 +81,7 @@ function Field({ id, label, required, error, children }) {
 }
 
 export default function Contact() {
+  useLenis({ duration: 1.1 })
   const [form, setForm] = useState(INIT)
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
@@ -88,6 +92,12 @@ export default function Contact() {
   const inFlight = useRef(false)   // blocks double-submits even before React re-renders
   const formRef = useRef(null)
   const successRef = useRef(null)
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.documentElement.scrollTop = 0
+    document.body.scrollTop = 0
+  }, [])
 
   useEffect(() => {
     if (sent) successRef.current?.focus()
@@ -189,20 +199,17 @@ export default function Contact() {
               <div className={styles.borderBeamLine} />
             </div>
 
-            {/* Ambient Gold Core Glow */}
+            {/* Ambient Sapphire Core Glow */}
             <div className={styles.ctaCardGlow} aria-hidden="true" />
 
             <div className={styles.heroContent}>
-              <div className={styles.eyebrow}>
-                <span className={styles.eyebrowDot} />
-                <span>CONTACT US · VELTAZ</span>
-              </div>
+              <EyebrowPill variant="blue" text="CONTACT US · VELTAZ" />
               <h1 className={styles.title}>
                 Tell Us What{' '}<br />
-                <span className={styles.goldText}>You're Building.</span>
+                <span className={styles.goldText}>You&apos;re Building.</span>
               </h1>
               <p className={styles.sub}>
-                Share your business challenge, project idea or current requirements. We'll review the details and discuss a practical next step.
+                Share what you&apos;re building or trying to fix. We&apos;ll review your message directly and reply with a clear next step.
               </p>
             </div>
           </div>
@@ -210,24 +217,24 @@ export default function Contact() {
       </section>
 
       {/* FORM SECTION */}
-      <section className="section" style={{ borderTop: '1px solid var(--border)' }}>
+      <section className={styles.formSection}>
         <div className="container">
           <div className={styles.layout}>
             {/* Info panel */}
             <div className={styles.infoCol}>
               <div className={styles.cardSection}>
-                <FlickCard clientData={form} passId={passId} />
+                <FlickCard clientData={form} passId={passId} variant="titanium" />
 
                 <div className={styles.passFlipHint}>
-                  <span className={styles.passFlipIcon}>↺</span>
+                  <span className={styles.passFlipIcon} aria-hidden="true">↺</span>
                   <span>Flip card for phone, email &amp; WhatsApp QR code</span>
                 </div>
               </div>
 
               <div className={styles.promises}>
                 <div className={styles.stepperHeader}>
-                  <span className={styles.stepperEyebrow}>PROCESS · PIPELINE</span>
-                  <h4 className={styles.stepperTitle}>What Happens Next</h4>
+                  <span className={styles.stepperEyebrow}>HOW IT WORKS</span>
+                  <h4 aria-level={2} className={styles.stepperTitle}>What Happens Next</h4>
                 </div>
                 <div className={styles.stepperTrack}>
                   <div className={styles.stepItem}>
@@ -236,8 +243,8 @@ export default function Contact() {
                       <span className={styles.stepLine} aria-hidden="true" />
                     </div>
                     <div className={styles.stepBody}>
-                      <h5 className={styles.stepName}>Requirement Ingestion</h5>
-                      <p className={styles.stepText}>You share your project scope &amp; requirements.</p>
+                      <h5 aria-level={3} className={styles.stepName}>Share Your Goal</h5>
+                      <p className={styles.stepText}>Tell us what you want to build, automate, or improve.</p>
                     </div>
                   </div>
 
@@ -247,8 +254,8 @@ export default function Contact() {
                       <span className={styles.stepLine} aria-hidden="true" />
                     </div>
                     <div className={styles.stepBody}>
-                      <h5 className={styles.stepName}>Feasibility &amp; Architecture Review</h5>
-                      <p className={styles.stepText}>We review technical viability and blueprint practical next steps.</p>
+                      <h5 aria-level={3} className={styles.stepName}>Direct Review</h5>
+                      <p className={styles.stepText}>Our builders review your details and map out a practical plan.</p>
                     </div>
                   </div>
 
@@ -257,8 +264,8 @@ export default function Contact() {
                       <span className={styles.stepBadge}>03</span>
                     </div>
                     <div className={styles.stepBody}>
-                      <h5 className={styles.stepName}>Direct Engagement</h5>
-                      <p className={styles.stepText}>We follow up directly with clear scope, pricing, and execution roadmap.</p>
+                      <h5 aria-level={3} className={styles.stepName}>Clear Next Step</h5>
+                      <p className={styles.stepText}>We reply within 24 hours with honest scope, timeline, and pricing.</p>
                     </div>
                   </div>
                 </div>
@@ -278,15 +285,31 @@ export default function Contact() {
                 </div>
               ) : (
                 <form className={styles.form} onSubmit={submit} noValidate ref={formRef} aria-busy={loading}>
-                  <p className={styles.legend}>Fields marked <span className={styles.req}>*</span> are required.</p>
+                  <div className={styles.formHeader}>
+                    <div className={styles.formHeaderTop}>
+                      <span className={styles.intakeBadge}>
+                        <span className={styles.intakeDot} aria-hidden="true" />
+                        <span>PROJECT INTAKE</span>
+                      </span>
+                      <span className={styles.refBadge} aria-label={`Enquiry pass reference ${passId}`}>
+                        PASS {passId}
+                      </span>
+                    </div>
+                    <h2 className={styles.formTitle}>Start Your Project</h2>
+                    <p className={styles.formSub}>
+                      Fill out the essentials below — takes under 2 minutes. <span className={styles.legendInline}>Fields with <span className={styles.req}>*</span> are required.</span>
+                    </p>
+                  </div>
+
+                  <div className={styles.formGroupLabel}>01 · Your Details</div>
 
                   <div className={styles.row}>
                     <Field id="contact-fullName" label="Name" required error={errors.fullName}>
-                      <input {...fieldProps('fullName', true)} type="text" placeholder="John Smith" autoComplete="name" maxLength={100} />
+                      <input {...fieldProps('fullName', true)} type="text" placeholder="Your full name" autoComplete="name" maxLength={100} />
                     </Field>
 
                     <Field id="contact-businessName" label="Business Name" error={errors.businessName}>
-                      <input {...fieldProps('businessName')} type="text" placeholder="Acme Corp" autoComplete="organization" maxLength={150} />
+                      <input {...fieldProps('businessName')} type="text" placeholder="Company or startup name" autoComplete="organization" maxLength={150} />
                     </Field>
                   </div>
 
@@ -296,9 +319,12 @@ export default function Contact() {
                     </Field>
 
                     <Field id="contact-country" label="Country" required error={errors.country}>
-                      <input {...fieldProps('country', true)} type="text" placeholder="e.g. United States" autoComplete="country-name" maxLength={100} />
+                      <input {...fieldProps('country', true)} type="text" placeholder="e.g. India, UAE, USA" autoComplete="country-name" maxLength={100} />
                     </Field>
                   </div>
+
+                  <div className={styles.formDivider} aria-hidden="true" />
+                  <div className={styles.formGroupLabel}>02 · Project Scope</div>
 
                   <Field id="contact-projectType" label="Project Type" required error={errors.projectType}>
                     <CustomSelect
@@ -314,7 +340,7 @@ export default function Contact() {
                       {...fieldProps('message', true)}
                       rows="5"
                       maxLength={2000}
-                      placeholder="What are you looking to build or improve? Any goals, challenges or requirements worth knowing?"
+                      placeholder="Briefly explain what you want to build or improve — goals, key features, or any challenges you're facing."
                     />
                     <span className={styles.counter} aria-hidden="true">{form.message.length}/2000</span>
                   </Field>
@@ -354,11 +380,12 @@ export default function Contact() {
                     className={`btn btn-primary ${styles.submitBtn}`}
                     disabled={loading}
                   >
-                    {loading ? 'Sending…' : 'Discuss My Project'}
+                    <span>{loading ? 'Sending…' : 'Discuss My Project'}</span>
+                    {!loading && <FaArrowRight className={styles.submitArrow} aria-hidden="true" />}
                   </button>
 
                   <p className={styles.privacy}>
-                    We'll use the details you share to review and respond to your enquiry. All shared business information is kept strictly confidential.
+                    We&apos;ll only use these details to review and reply to your enquiry. All shared business information stays confidential under our <Link to="/privacy-policy">Privacy Policy</Link>.
                   </p>
                 </form>
               )}

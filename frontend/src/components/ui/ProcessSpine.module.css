@@ -1,0 +1,280 @@
+.section {
+  position: relative;
+  height: 235vh;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Sticky Full-Viewport Track Container */
+.stickyStage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  padding-top: 84px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.viewportClip {
+  width: 100%;
+  overflow: hidden;
+  padding: 24px 0;
+}
+
+.horizontalTrack {
+  display: flex;
+  align-items: center;
+  gap: clamp(48px, 5vw, 84px);
+  width: max-content;
+  padding: 0 clamp(32px, 6vw, 96px);
+  will-change: transform;
+}
+
+/* Left Anchor Block */
+.introBlock {
+  width: clamp(290px, 26vw, 370px);
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 12px;
+}
+
+.heading {
+  font-family: var(--font-head);
+  font-size: clamp(26px, 2.8vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: var(--text);
+  margin: 14px 0 14px;
+}
+
+.introSub {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.62;
+  color: var(--text2);
+  margin: 0 0 22px;
+}
+
+/* Alternating Timeline Axis Canvas */
+.timelineCanvas {
+  position: relative;
+  width: clamp(1180px, 102vw, 1520px);
+  height: clamp(390px, 56vh, 470px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex-shrink: 0;
+}
+
+.topRow,
+.bottomRow {
+  position: relative;
+  height: calc(50% - 8px);
+  display: flex;
+  align-items: stretch;
+}
+
+.topRow {
+  gap: clamp(190px, 18vw, 270px);
+  padding-left: 0;
+}
+
+.bottomRow {
+  gap: clamp(190px, 18vw, 270px);
+  padding-left: clamp(270px, 24vw, 370px);
+}
+
+.milestoneSlotTop,
+.milestoneSlotBottom {
+  position: relative;
+  width: clamp(330px, 26vw, 400px);
+  height: 100%;
+  display: flex;
+  flex-shrink: 0;
+}
+
+.stemColumnTop,
+.stemColumnBottom {
+  position: relative;
+  width: 18px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stemColumnTop {
+  justify-content: flex-end;
+  margin-bottom: -15px;
+}
+
+.stemColumnBottom {
+  justify-content: flex-start;
+  margin-top: -15px;
+}
+
+.stemLine {
+  width: 2px;
+  height: calc(100% - 14px);
+  background: linear-gradient(180deg, var(--accent2) 0%, var(--accent) 100%);
+  border-radius: 9999px;
+}
+
+.axisDot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--bg2);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.25);
+  flex-shrink: 0;
+  z-index: 3;
+}
+
+.milestoneBodyTop,
+.milestoneBodyBottom {
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.milestoneBodyTop {
+  justify-content: flex-start;
+  padding-top: 8px;
+}
+
+.milestoneBodyBottom {
+  justify-content: flex-end;
+  padding-bottom: 12px;
+}
+
+.metaRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stepBadge {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 100%);
+  padding: 2px 9px;
+  border-radius: 9999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(var(--accent-rgb), 0.28);
+}
+
+.stageName {
+  font-family: var(--font-head);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.milestoneTitle {
+  font-family: var(--font-head);
+  font-size: clamp(20px, 1.85vw, 25px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+
+.milestoneDesc {
+  font-family: var(--font-body);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--text2);
+  margin: 0;
+}
+
+/* Center Axis Line */
+.centerAxis {
+  position: relative;
+  height: 16px;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+}
+
+.endpointDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.axisRailTrack {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  margin-left: 8px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.axisRailFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--accent2) 0%, var(--accent) 60%, var(--accent3) 100%);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* Mobile Layout (hidden on desktop) */
+.mobileWrap {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .section {
+    height: auto;
+    padding: 68px 0;
+  }
+
+  .stickyStage {
+    display: none;
+  }
+
+  .mobileWrap {
+    display: block;
+  }
+
+  .mobileHeader {
+    margin-bottom: 28px;
+  }
+
+  .mobileList {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .mobileCard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px 18px 20px;
+  }
+
+  :global([data-theme='dark']) .mobileCard {
+    background: rgba(20, 20, 24, 0.9);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}

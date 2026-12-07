@@ -86,6 +86,7 @@ export const SocialCard = ({
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions -- touch-only expand; every link inside is natively focusable
     <div
       ref={cardRef}
       className={`${styles.socialCard} ${isMobileOpen ? styles.isMobileOpen : ""} ${className}`}
@@ -111,7 +112,7 @@ export const SocialCard = ({
       {/* Floating Center Badge with Official VeltaZ Gold Emblem & SOCIALS label */}
       <div className={styles.logo}>
         <div className={styles.logoOrb}>
-          <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.logoOrbImg} />
+          <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.logoOrbImg} loading="lazy" decoding="async" />
         </div>
         <span className={styles.logoSubtitle}>{subtitle}</span>
       </div>

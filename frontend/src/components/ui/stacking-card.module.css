@@ -1,22 +1,23 @@
-/* ── DUAL THEME CONTAINER: Seamless Luxury Stacking ── */
+/* ── DUAL THEME CONTAINER: Master Pinned Stage (Zero Unwanted Bottom Void) ── */
 .container {
   position: relative;
   width: 100%;
-  height: 100vh;
-  height: 100dvh;
+  height: auto;
+  min-height: auto;
   background: #ffffff;
   background-image: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(223, 168, 64, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.08) 0%, transparent 70%),
     linear-gradient(180deg, #ffffff 0%, #f9fafb 50%, #ffffff 100%);
   transition: background-color 0.3s ease;
-  overflow: hidden;
+  overflow: clip;
   z-index: 10;
+  padding: clamp(30px, 3.5vh, 45px) 0 clamp(40px, 5vh, 60px);
 }
 
 :global([data-theme="dark"]) .container {
   background: #08090d;
   background-image: 
-    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(223, 168, 64, 0.07) 0%, transparent 70%),
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(59, 130, 246, 0.08) 0%, transparent 70%),
     radial-gradient(ellipse 60% 40% at 50% 100%, rgba(56, 189, 248, 0.04) 0%, transparent 60%),
     linear-gradient(180deg, #090a10 0%, #050608 100%);
 }
@@ -24,15 +25,13 @@
 .stage {
   position: relative;
   width: 100%;
-  height: 100%;
+  height: auto;
+  min-height: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding-top: clamp(55px, 7.5vh, 76px);
-  padding-bottom: clamp(20px, 3vh, 32px);
-  padding-left: clamp(16px, 3vw, 32px);
-  padding-right: clamp(16px, 3vw, 32px);
+  padding: 0 clamp(16px, 3vw, 32px);
   box-sizing: border-box;
   background: transparent;
   overflow: visible;
@@ -41,7 +40,7 @@
 /* ── SECTION HEADER & LUXURY TYPOGRAPHY ── */
 .header {
   text-align: center;
-  margin-bottom: clamp(22px, 3.2vh, 32px);
+  margin-bottom: clamp(18px, 2.4vh, 26px);
   max-width: 840px;
   width: 100%;
   flex-shrink: 0;
@@ -51,42 +50,35 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-bottom: 6px;
-}
-
-.eyebrowLine {
-  display: inline-block;
-  width: 32px;
-  height: 1.5px;
-  background: #dfa840;
-  opacity: 0.75;
+  margin-bottom: 12px;
+  will-change: transform, opacity;
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 4px 16px;
-  border-radius: 9999px;
-  border: 1px solid rgba(212, 175, 55, 0.35);
-  background: rgba(212, 175, 55, 0.08);
-  font-family: var(--font-head, sans-serif);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
+  padding: 3.5px 11px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #b58d20;
+  color: #475569;
   margin: 0;
   white-space: nowrap;
-  transition: all 0.3s ease;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 
 :global([data-theme="dark"]) .eyebrow {
-  color: #ffd54f;
-  border-color: rgba(212, 175, 55, 0.4);
-  background: rgba(212, 175, 55, 0.1);
-  text-shadow: 0 0 12px rgba(223, 168, 64, 0.25);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  box-shadow: none;
 }
 
 .heading {
@@ -103,7 +95,7 @@
 
 :global([data-theme="dark"]) .heading {
   color: #ffffff;
-  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8), 0 0 35px rgba(223, 168, 64, 0.12);
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8), 0 0 35px rgba(59, 130, 246, 0.12);
 }
 
 .subtitle {
@@ -121,26 +113,54 @@
   color: #94a3b8;
 }
 
-/* ── DECK DIMENSIONS (COMPACT & PROPORTIONAL) ── */
+/* ── DECK DIMENSIONS & PINNED STACKED CARDS ── */
 .deck {
   position: relative;
-  width: min(92%, 940px);
-  height: clamp(390px, 45vh, 430px);
+  width: min(94%, 980px);
+  margin: 0 auto;
+  display: block;
+  padding-bottom: 0;
+  overflow: visible;
+}
+
+.cardWrapper {
+  position: relative;
+  width: 100%;
+  margin-bottom: 0;
+  z-index: calc(var(--card-i, 0) + 1);
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+}
+
+@media (min-width: 961px) {
+  /* On desktop: Card 0 defines natural bounding height; Subsequent cards stack at exact same center coordinates */
+  .cardWrapper:not(:first-child) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
 }
 
 .card {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  height: 100%;
   border-radius: 20px;
-  padding: clamp(16px, 1.8vw, 22px) clamp(20px, 2.4vw, 28px);
+  padding: clamp(20px, 2.2vw, 28px) clamp(24px, 2.8vw, 36px);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
+  pointer-events: auto;
   transform-origin: 50% 50%;
   will-change: transform, opacity;
   overflow: hidden;
   transition: border-color 0.3s ease, box-shadow 0.3s ease;
   background-color: #ffffff;
+  box-shadow: 0 16px 45px -10px rgba(0, 0, 0, 0.08);
 }
 
 :global([data-theme="dark"]) .card {
@@ -150,9 +170,9 @@
 /* ── CARD THEME PALETTES: ARCHITECTURAL PORCELAIN (LIGHT) & TITANIUM OBSIDIAN (DARK) ── */
 
 /* ─────────────────────────────────────────────────────────────
-   1. WhatsFlow (WhatsApp CRM & Automation -> Forest Emerald & Tech Teal)
+   1. KinFlow (Real-Estate WhatsApp CRM & Automation -> Forest Emerald & Tech Teal)
    ───────────────────────────────────────────────────────────── */
-.cardWhatsflow {
+.cardKinflow {
   background: #ffffff;
   background-image: 
     radial-gradient(circle at 100% 0%, rgba(13, 148, 136, 0.04) 0%, transparent 60%),
@@ -160,53 +180,53 @@
   border: 1.5px solid rgba(5, 150, 105, 0.18);
   box-shadow: 0 20px 48px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.02), inset 0 1px 2px #ffffff;
 }
-:global([data-theme="dark"]) .cardWhatsflow {
+:global([data-theme="dark"]) .cardKinflow {
   background: linear-gradient(145deg, #0b1210 0%, #060908 100%);
   border: 1px solid rgba(52, 211, 153, 0.2);
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 24px rgba(16, 185, 129, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
-.cardWhatsflow .cardCategory {
+.cardKinflow .cardCategory {
   color: #065f46;
-  border-color: rgba(5, 150, 105, 0.22);
-  background: rgba(5, 150, 105, 0.05);
+  border-color: rgba(5, 150, 105, 0.25);
+  background: rgba(5, 150, 105, 0.06);
 }
-:global([data-theme="dark"]) .cardWhatsflow .cardCategory {
+:global([data-theme="dark"]) .cardKinflow .cardCategory {
   color: #6ee7b7;
-  border-color: rgba(52, 211, 153, 0.25);
-  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.28);
+  background: rgba(52, 211, 153, 0.1);
 }
 
-.cardWhatsflow .cardBtn {
-  color: #ffffff !important;
-  background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.25) !important;
-  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3) !important;
+.cardKinflow .cardBtn {
+  color: #ffffff;
+  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 14px rgba(5, 150, 105, 0.3);
 }
-.cardWhatsflow .cardBtn:hover {
-  background: linear-gradient(135deg, #047857 0%, #064e3b 100%) !important;
-  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4) !important;
+.cardKinflow .cardBtn:hover {
+  background: linear-gradient(135deg, #047857 0%, #064e3b 100%);
+  box-shadow: 0 6px 20px rgba(5, 150, 105, 0.4);
 }
 
-.cardWhatsflow .liveStatusBadge {
+.cardKinflow .liveStatusBadge {
   color: #065f46;
   background: rgba(5, 150, 105, 0.06);
   border-color: rgba(5, 150, 105, 0.2);
 }
-:global([data-theme="dark"]) .cardWhatsflow .liveStatusBadge {
+:global([data-theme="dark"]) .cardKinflow .liveStatusBadge {
   color: #6ee7b7;
   background: rgba(5, 150, 105, 0.12);
   border-color: rgba(52, 211, 153, 0.25);
 }
-.cardWhatsflow .statusDot {
+.cardKinflow .statusDot {
   background: #059669;
   box-shadow: 0 0 6px #059669;
 }
 
-.cardWhatsflow .imgBezel {
+.cardKinflow .imgBezel {
   border: 1.5px solid rgba(13, 148, 136, 0.2);
 }
-:global([data-theme="dark"]) .cardWhatsflow .imgBezel {
+:global([data-theme="dark"]) .cardKinflow .imgBezel {
   border: 1.5px solid rgba(45, 212, 191, 0.25);
   box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.85), 0 0 20px rgba(45, 212, 191, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
@@ -230,24 +250,24 @@
 
 .cardDocket14 .cardCategory {
   color: #1e3a8a;
-  border-color: rgba(30, 58, 138, 0.22);
-  background: rgba(30, 58, 138, 0.05);
+  border-color: rgba(30, 58, 138, 0.25);
+  background: rgba(30, 58, 138, 0.06);
 }
 :global([data-theme="dark"]) .cardDocket14 .cardCategory {
   color: #93c5fd;
-  border-color: rgba(59, 130, 246, 0.25);
-  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.28);
+  background: rgba(59, 130, 246, 0.1);
 }
 
 .cardDocket14 .cardBtn {
-  color: #ffffff !important;
-  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25) !important;
+  color: #ffffff;
+  background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
 }
 .cardDocket14 .cardBtn:hover {
-  background: linear-gradient(135deg, #172554 0%, #020617 100%) !important;
-  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35) !important;
+  background: linear-gradient(135deg, #172554 0%, #020617 100%);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.35);
 }
 
 .cardDocket14 .liveStatusBadge {
@@ -292,24 +312,24 @@
 
 .cardKin .cardCategory {
   color: #92400e;
-  border-color: rgba(212, 175, 55, 0.28);
-  background: rgba(212, 175, 55, 0.06);
+  border-color: rgba(212, 175, 55, 0.3);
+  background: rgba(212, 175, 55, 0.07);
 }
 :global([data-theme="dark"]) .cardKin .cardCategory {
   color: #fbbf24;
-  border-color: rgba(212, 175, 55, 0.32);
-  background: rgba(212, 175, 55, 0.08);
+  border-color: rgba(212, 175, 55, 0.35);
+  background: rgba(212, 175, 55, 0.1);
 }
 
 .cardKin .cardBtn {
-  color: #111113 !important;
-  background: linear-gradient(135deg, #dfa840 0%, #c4912b 100%) !important;
-  border: 1px solid rgba(255, 255, 255, 0.4) !important;
-  box-shadow: 0 4px 14px rgba(223, 168, 64, 0.3) !important;
+  color: #111113;
+  background: linear-gradient(135deg, #dfa840 0%, #c4912b 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(223, 168, 64, 0.3);
 }
 .cardKin .cardBtn:hover {
-  background: #f59e0b !important;
-  box-shadow: 0 6px 20px rgba(223, 168, 64, 0.45) !important;
+  background: #f59e0b;
+  box-shadow: 0 6px 20px rgba(223, 168, 64, 0.45);
 }
 
 .cardKin .liveStatusBadge {
@@ -371,15 +391,15 @@
   transition: color 0.3s ease;
 }
 
-/* 1. WhatsFlow Title Accent: Emerald Green */
-.cardWhatsflow .titleAccent {
+/* KinFlow Title Accent: Emerald Green */
+.cardKinflow .titleAccent {
   color: #059669;
 }
-:global([data-theme="dark"]) .cardWhatsflow .titleAccent {
+:global([data-theme="dark"]) .cardKinflow .titleAccent {
   color: #34d399;
 }
 
-/* 2. Docket14 Title Accent: Executive Court Navy / Sapphire */
+/* Docket14 Title Accent: Executive Court Navy / Sapphire */
 .cardDocket14 .titleAccent {
   color: #1e40af;
 }
@@ -387,7 +407,7 @@
   color: #60a5fa;
 }
 
-/* 3. KIN Property Title Accent: Luxury Architectural Gold */
+/* KIN Property Title Accent: Luxury Architectural Gold */
 .cardKin .titleAccent {
   color: #c4912b;
 }
@@ -405,13 +425,13 @@
   padding: 3.5px 12px;
   border-radius: 9999px;
   border: 1px solid rgba(0, 0, 0, 0.09);
-  transition: all 0.3s ease;
-  white-space: nowrap !important;
-  flex-shrink: 0 !important;
-  display: inline-flex !important;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
+  white-space: nowrap;
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  line-height: 1 !important;
+  line-height: 1;
 }
 
 :global([data-theme="dark"]) .cardCounter {
@@ -433,23 +453,26 @@
 .cardCategory {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: 9999px;
-  border: 1px solid rgba(223, 168, 64, 0.32);
-  background: rgba(223, 168, 64, 0.08);
-  font-family: var(--font-head, sans-serif);
-  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background: #f1f5f9;
+  font-family: ui-monospace, "SF Mono", monospace;
+  font-size: 9.5px;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #c4912b;
+  color: #475569;
   white-space: nowrap;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 
 :global([data-theme="dark"]) .cardCategory {
-  color: #f59e0b;
-  border-color: rgba(223, 168, 64, 0.38);
-  background: rgba(223, 168, 64, 0.12);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #cbd5e1;
+  box-shadow: none;
 }
 
 /* ── CARD BODY GRID ── */
@@ -520,7 +543,7 @@
   border-radius: 11px;
   background: rgba(0, 0, 0, 0.02);
   border: 1px solid rgba(0, 0, 0, 0.06);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   min-width: 0;
 }
 
@@ -551,7 +574,7 @@
   color: #475569;
   font-size: 15px;
   flex-shrink: 0;
-  transition: all 0.25s ease;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 
 .featureIconBadge svg {
@@ -568,37 +591,37 @@
 
 /* ── THEME MATCHED CAPABILITY POINTS (100% UNIFIED WITH BUTTON COLORS) ── */
 
-/* 1. WhatsFlow: Pure Emerald Green Matching Button */
-.cardWhatsflow .featureCard {
+/* KinFlow: Pure Emerald Green Matching Button */
+.cardKinflow .featureCard {
   background: rgba(5, 150, 105, 0.035);
   border: 1px solid rgba(5, 150, 105, 0.14);
 }
-.cardWhatsflow .featureCard:hover {
+.cardKinflow .featureCard:hover {
   background: rgba(5, 150, 105, 0.07);
   border-color: rgba(5, 150, 105, 0.32);
   box-shadow: 0 4px 14px rgba(5, 150, 105, 0.1);
 }
-.cardWhatsflow .featureIconBadge {
+.cardKinflow .featureIconBadge {
   background: rgba(5, 150, 105, 0.12);
   border: 1px solid rgba(5, 150, 105, 0.28);
   color: #059669;
 }
-:global([data-theme="dark"]) .cardWhatsflow .featureCard {
+:global([data-theme="dark"]) .cardKinflow .featureCard {
   background: rgba(52, 211, 153, 0.035);
   border-color: rgba(52, 211, 153, 0.16);
 }
-:global([data-theme="dark"]) .cardWhatsflow .featureCard:hover {
+:global([data-theme="dark"]) .cardKinflow .featureCard:hover {
   background: rgba(52, 211, 153, 0.08);
   border-color: rgba(52, 211, 153, 0.35);
   box-shadow: 0 4px 14px rgba(52, 211, 153, 0.12);
 }
-:global([data-theme="dark"]) .cardWhatsflow .featureIconBadge {
+:global([data-theme="dark"]) .cardKinflow .featureIconBadge {
   background: rgba(5, 150, 105, 0.25);
   border-color: rgba(52, 211, 153, 0.38);
   color: #34d399;
 }
 
-/* 2. Docket14: Executive Court Navy Matching Button */
+/* Docket14: Executive Court Navy Matching Button */
 .cardDocket14 .featureCard {
   background: rgba(30, 58, 138, 0.035);
   border: 1px solid rgba(30, 58, 138, 0.14);
@@ -628,7 +651,7 @@
   color: #93c5fd;
 }
 
-/* 3. KIN Property: Luxury Architectural Gold Matching Button */
+/* KIN Property: Luxury Architectural Gold Matching Button */
 .cardKin .featureCard {
   background: rgba(223, 168, 64, 0.035);
   border: 1px solid rgba(223, 168, 64, 0.16);
@@ -717,7 +740,7 @@
   color: #047857;
   background: rgba(16, 185, 129, 0.08);
   padding: 3px 8px;
-  border-radius: 999px;
+  border-radius: 6px;
   border: 1px solid rgba(16, 185, 129, 0.25);
 }
 
@@ -742,22 +765,22 @@
   gap: 6px;
   font-family: var(--font-head, sans-serif);
   font-size: 12px;
-  font-weight: 800;
-  color: #111113;
-  background: #dfa840;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  font-weight: 700;
+  color: #ffffff;
+  background: #2563eb;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   padding: 7px 18px;
   border-radius: 999px;
   text-decoration: none;
   width: fit-content;
-  box-shadow: 0 4px 14px rgba(223, 168, 64, 0.35);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .cardBtn:hover {
   transform: translateY(-2px) scale(1.02);
-  background: #f59e0b;
-  box-shadow: 0 8px 24px rgba(223, 168, 64, 0.5);
+  background: #1d4ed8;
+  box-shadow: 0 8px 24px rgba(37, 99, 235, 0.45);
 }
 
 /* ── RIGHT COLUMN: INTERACTIVE 3D TILT STAGE ── */
@@ -767,30 +790,6 @@
   align-items: center;
   justify-content: center;
   min-height: 0;
-}
-
-.tiltOuter {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  perspective: 1100px;
-  cursor: grab;
-}
-
-.tiltOuter:active {
-  cursor: grabbing;
-}
-
-.tiltInner {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transform-style: preserve-3d;
-  will-change: transform;
 }
 
 .imgBezel {
@@ -832,22 +831,10 @@
   transition: transform 0.4s ease-out;
 }
 
-.tiltOuter:hover .cardImg {
-  transform: scale(1.03);
-}
-
 /* Dynamic Specular Light Glare */
-.glareLayer {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  z-index: 3;
-  transition: opacity 0.25s ease;
-}
 
 /* ── RESPONSIVE MOBILE & TABLET LAYOUTS: CLEAN NATURAL DOCUMENT FLOW ── */
-@media (max-width: 860px) {
+@media (max-width: 960px) {
   .container {
     height: auto;
     min-height: auto;
@@ -882,33 +869,26 @@
     margin-bottom: 10px;
   }
 
-  .eyebrowLine {
-    width: 24px;
-    height: 1.5px;
-    background: #dfa840;
-    opacity: 0.8;
-  }
-
   .eyebrow {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 4px 16px;
     border-radius: 9999px;
-    border: 1px solid rgba(212, 175, 55, 0.35);
-    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.08);
     font-size: 10.5px;
     font-weight: 800;
     letter-spacing: 0.14em;
-    color: #b58d20;
+    color: #2563eb;
     text-transform: uppercase;
     white-space: nowrap;
   }
 
   :global([data-theme="dark"]) .eyebrow {
-    color: #ffd54f;
-    border-color: rgba(212, 175, 55, 0.4);
-    background: rgba(212, 175, 55, 0.1);
+    color: #60a5fa;
+    border-color: rgba(59, 130, 246, 0.45);
+    background: rgba(59, 130, 246, 0.12);
   }
 
   .heading {
@@ -950,6 +930,16 @@
     display: flex;
     flex-direction: column;
     gap: 24px;
+    padding-bottom: 0;
+  }
+
+  /* stylelint-disable declaration-no-important -- reset GSAP inline transform & opacity on mobile stack */
+  .cardWrapper {
+    position: relative;
+    top: auto;
+    margin-bottom: 0;
+    transform: none !important;
+    width: 100%;
   }
 
   .card {
@@ -967,6 +957,7 @@
     flex-direction: column;
     overflow: visible;
   }
+  /* stylelint-enable declaration-no-important */
 
   .cardHead {
     display: flex;
@@ -1011,14 +1002,14 @@
 
   .cardCounter {
     font-size: 11px;
-    padding: 4px 12px !important;
-    border-radius: 9999px !important;
-    white-space: nowrap !important;
-    flex-shrink: 0 !important;
-    display: inline-flex !important;
+    padding: 4px 12px;
+    border-radius: 9999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    line-height: 1 !important;
+    line-height: 1;
   }
 
   .cardBody {
@@ -1031,7 +1022,7 @@
   .cardRight {
     order: -1;
     width: 100%;
-    height: auto !important;
+    height: auto;
     margin-top: 0;
     margin-bottom: 2px;
     display: flex;
@@ -1075,7 +1066,7 @@
 
   .featuresGrid {
     display: grid;
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
     gap: 7px;
   }
 
@@ -1148,23 +1139,10 @@
     flex-shrink: 0;
   }
 
-  .tiltOuter {
-    width: 100%;
-    height: auto !important;
-    cursor: default;
-  }
-
-  .tiltInner {
-    transform: none !important;
-    width: 100% !important;
-    height: auto !important;
-    display: block !important;
-  }
-
   .imgBezel {
-    height: auto !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto;
     border-radius: 14px;
     width: 100%;
     overflow: hidden;
@@ -1173,16 +1151,16 @@
 
   .cardImg {
     border-radius: 14px;
-    width: 100% !important;
-    height: auto !important;
+    width: 100%;
+    height: auto;
     display: block;
-    object-fit: unset !important;
+    object-fit: unset;
   }
 }
 
 @media (max-width: 480px) {
   .featuresGrid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
     gap: 7px;
   }
 
@@ -1215,8 +1193,8 @@
   }
 
   .imgBezel {
-    height: auto !important;
-    max-height: none !important;
-    aspect-ratio: auto !important;
+    height: auto;
+    max-height: none;
+    aspect-ratio: auto;
   }
 }

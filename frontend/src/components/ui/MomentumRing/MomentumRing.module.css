@@ -1,0 +1,372 @@
+/* ==========================================================================
+   MINIMAL ARCHITECTURAL 3D MOMENTUM RING (DISCRETE 1-BY-1 SCROLL SNAP)
+   ========================================================================== */
+
+.scrollRunway {
+  position: relative;
+  width: 100%;
+  height: 360vh;
+}
+
+.stickyFrame {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  width: 100%;
+  padding: clamp(72px, 11vh, 96px) 0 clamp(22px, 3vh, 36px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(14px, 2.2vh, 24px);
+  overflow: hidden;
+  user-select: none;
+}
+
+/* ── QUIET EDITORIAL HEADER ── */
+.headerBlock {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 0 24px;
+  flex-shrink: 0;
+}
+
+.heading {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-size: clamp(32px, 4vw, 46px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  color: var(--text);
+  margin: 0;
+}
+
+.subtitle {
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  font-weight: 400;
+  color: var(--text3);
+  margin: 0;
+}
+
+/* ── 3D RING VIEWPORT (flex-shrink: 0 + generous vertical padding prevents clipping) ── */
+.ringViewport {
+  position: relative;
+  width: 100%;
+  max-width: 1380px;
+  height: 292px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 14px;
+  cursor: grab;
+  touch-action: pan-y;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 10%, #000 90%, transparent 100%);
+}
+
+.ringViewport:active {
+  cursor: grabbing;
+}
+
+.perspectiveStage {
+  position: relative;
+  width: 332px;
+  height: 214px;
+  perspective: 1550px;
+}
+
+.cylinderRotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ── SERENE MINIMAL CARD ── */
+.ringFace {
+  position: absolute;
+  inset: 0;
+  padding: 19px 22px 17px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow: 0 16px 36px -18px rgba(15, 23, 42, 0.14);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  backface-visibility: hidden;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+}
+
+:global([data-theme='dark']) .ringFace {
+  background: #121316;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+}
+
+.ringFace[data-active='true'] {
+  border-color: rgba(15, 23, 42, 0.22);
+  box-shadow: 0 20px 42px -18px rgba(15, 23, 42, 0.18);
+}
+
+:global([data-theme='dark']) .ringFace[data-active='true'] {
+  background: #16181e;
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow: 0 22px 46px -18px rgba(0, 0, 0, 0.92);
+}
+
+.cardTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cardIcon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #8b5020;
+  background: rgba(139, 80, 32, 0.07);
+  border: 1px solid rgba(139, 80, 32, 0.14);
+  flex-shrink: 0;
+}
+
+:global([data-theme='dark']) .cardIcon {
+  color: #d4b06a;
+  background: rgba(212, 176, 106, 0.08);
+  border-color: rgba(212, 176, 106, 0.18);
+}
+
+.cardNum {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: #475569;
+}
+
+:global([data-theme='dark']) .cardNum {
+  color: #a1a1aa;
+}
+
+.cardBody {
+  padding: 2px 0;
+}
+
+.cardTitle {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #18181b;
+  margin: 0 0 5px;
+}
+
+:global([data-theme='dark']) .cardTitle {
+  color: #f4f4f5;
+}
+
+.cardDesc {
+  font-family: var(--font-body);
+  font-size: 12.8px;
+  line-height: 1.46;
+  color: #475569;
+  margin: 0;
+}
+
+:global([data-theme='dark']) .cardDesc {
+  color: #b4b4bd;
+}
+
+.cardFooter {
+  padding-top: 9px;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+:global([data-theme='dark']) .cardFooter {
+  border-top-color: rgba(255, 255, 255, 0.07);
+}
+
+.cardMetric {
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #475569;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:global([data-theme='dark']) .cardMetric {
+  color: #b4b4bd;
+}
+
+.cardLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #8b5020;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+:global([data-theme='dark']) .cardLink {
+  color: #d4b06a;
+}
+
+.ringFace[data-active='true']:hover .cardLink {
+  transform: translateX(3px);
+}
+
+/* ── MINIMAL CHANGING STEP BARS ONLY ── */
+.stepIndicators {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px 0;
+  flex-shrink: 0;
+}
+
+.stepBar {
+  composes: stepBar from '../../../styles/shared.module.css';
+}
+
+:global([data-theme='dark']) .stepBar {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.stepBar:hover {
+  background-color: rgba(139, 80, 32, 0.45);
+}
+
+.stepBar.stepBarActive {
+  width: 38px;
+  background-color: #8b5020;
+}
+
+:global([data-theme='dark']) .stepBar.stepBarActive {
+  background-color: #d4b06a;
+}
+
+@media (max-width: 960px) {
+  .scrollRunway {
+    height: 320vh;
+  }
+
+  .ringViewport {
+    height: 268px;
+  }
+
+  .perspectiveStage {
+    width: 284px;
+    height: 198px;
+  }
+
+  .ringFace {
+    padding: 16px 18px 14px;
+  }
+
+  .cardTitle {
+    font-size: 16.5px;
+  }
+
+  .cardDesc {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .scrollRunway {
+    height: 220svh;
+    padding: 0;
+  }
+
+  .stickyFrame {
+    position: sticky;
+    top: clamp(104px, 18svh, 152px);
+    height: auto;
+    padding: 20px 0 24px;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .ringViewport {
+    height: 224px;
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .scrollRunway {
+    height: 210svh;
+    padding: 0;
+  }
+
+  .stickyFrame {
+    top: clamp(102px, 17svh, 146px);
+    padding: 18px 0 22px;
+    gap: 14px;
+  }
+
+  .ringViewport {
+    height: 218px;
+    mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  }
+
+  .perspectiveStage {
+    width: 278px;
+    height: 196px;
+  }
+
+  .ringFace {
+    border-radius: 15px;
+    padding: 15px 17px 14px;
+  }
+
+  .cardIcon {
+    width: 30px;
+    height: 30px;
+    font-size: 13px;
+  }
+
+  .cardTitle {
+    font-size: 16px;
+    margin-bottom: 4px;
+  }
+
+  .cardDesc {
+    font-size: 12px;
+    line-height: 1.44;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringFace,
+  .cardLink,
+  .stepBar {
+    transition: none;
+  }
+}

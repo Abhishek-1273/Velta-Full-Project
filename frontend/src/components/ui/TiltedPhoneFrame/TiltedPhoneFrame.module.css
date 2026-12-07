@@ -1,0 +1,24 @@
+.perspectiveWrap {
+  perspective: 960px;
+}
+
+.tiltInner {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.sheenOverlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  z-index: 20;
+  mix-blend-mode: soft-light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tiltInner {
+    will-change: auto;
+  }
+}

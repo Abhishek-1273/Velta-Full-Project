@@ -29,6 +29,24 @@ const userSchema = new mongoose.Schema({
         minlength: 8,
         select: false, // never return password in queries by default
     },
+    tokenVersion: {
+        type: Number,
+        default: 0,
+    },
+    failedLoginAttempts: {
+        type: Number,
+        default: 0,
+        select: false,
+    },
+    lockUntil: {
+        type: Date,
+        default: null,
+        select: false,
+    },
+    lastLoginAt: {
+        type: Date,
+        default: null,
+    },
 }, { timestamps: true });
 
 // Hash password before saving

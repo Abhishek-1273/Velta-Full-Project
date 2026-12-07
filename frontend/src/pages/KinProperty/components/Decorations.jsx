@@ -1,5 +1,3 @@
-import React from 'react'
-
 const COLOR = '#475569'
 
 export function TopArrowDoodle({ className = '' }) {

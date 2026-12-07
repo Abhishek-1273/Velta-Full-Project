@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback, useId, useMemo } from "react";
+import { useState, useRef, useEffect, useCallback, useId } from "react";
 import { FaWhatsapp, FaWifi } from "react-icons/fa";
 import styles from "./FlickCard.module.css";
 
@@ -15,9 +15,9 @@ const PROJECTION = 0.22;
 const FLICK_SPEED = 450;
 const MAX_HALF_TURNS = 6;
 const DRAG_SLOP = 4;
-const LIFT = 36;
-const TILT = 6;
-const THICKNESS = 4;
+const LIFT = 42;
+const HOVER_LIFT = 14;
+const TILT = 13;
 const SUBSTEP = 1 / 240;
 const VELOCITY_WINDOW = 80;
 const INTERACTIVE = "button, a, input, select, textarea, [data-no-flip]";
@@ -55,12 +55,24 @@ function releaseVelocity(samples, now) {
   return ((last.a - first.a) / (last.t - first.t)) * 1000;
 }
 
-export default function FlickCard({ className = "", clientData = {}, passId = "#04" }) {
+export default function FlickCard({
+  className = "",
+  clientData = {},
+  passId = "#04",
+  variant = "titanium" // 'titanium' | 'glass' | 'slate'
+}) {
   const [internalFlipped, setInternalFlipped] = useState(false);
   const [backVisible, setBackVisible] = useState(false);
   const [wordmarkFailed, setWordmarkFailed] = useState(false);
   const hintId = useId();
   const lastBackRef = useRef(false);
+
+  const variantClass =
+    variant === "glass"
+      ? styles.styleGlass
+      : variant === "slate"
+        ? styles.styleSlate
+        : styles.styleTitanium;
 
   // Dynamic client details synced from Contact Form with clean placeholder states
   const hasName = Boolean(clientData.fullName && clientData.fullName.trim());
@@ -90,8 +102,10 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
   const shadowRef = useRef(null);
   const frontBandRef = useRef(null);
   const frontShadeRef = useRef(null);
+  const frontGlareRef = useRef(null);
   const backBandRef = useRef(null);
   const backShadeRef = useRef(null);
+  const backGlareRef = useRef(null);
 
   const initial = useRef({
     card: cardTransform(0, 0),
@@ -104,6 +118,13 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
     vel: 0,
     target: 0,
     lift: 0,
+    tiltX: 0,
+    tiltY: 0,
+    targetTiltX: 0,
+    targetTiltY: 0,
+    glareX: 50,
+    glareY: 50,
+    hovering: false,
     dragOriginAngle: 0,
     dragOriginX: 0,
     dragOriginY: 0,
@@ -115,9 +136,21 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
     reduceMotion: false,
   });
 
-  const setTilt = useCallback((rx, ry) => {
+  const paintTiltAndGlare = useCallback((rx, ry, gx, gy, hovering) => {
     if (tiltRef.current) {
       tiltRef.current.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg)`;
+      const px = ry / TILT;
+      const py = -rx / TILT;
+      tiltRef.current.style.setProperty("--px", px.toFixed(3));
+      tiltRef.current.style.setProperty("--py", py.toFixed(3));
+    }
+    const op = hovering ? 1 : 0;
+    const bg = `radial-gradient(circle 220px at ${gx.toFixed(1)}% ${gy.toFixed(1)}%, rgba(255, 255, 255, 0.22) 0%, rgba(96, 165, 250, 0.14) 32%, transparent 72%)`;
+    for (const el of [frontGlareRef.current, backGlareRef.current]) {
+      if (el) {
+        el.style.opacity = op.toFixed(2);
+        el.style.background = bg;
+      }
     }
   }, []);
 
@@ -165,30 +198,40 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
         s.vel += acc * h;
         s.angle += s.vel * h;
 
-        const targetLift = s.pointerId !== null ? LIFT : 0;
-        s.lift += (targetLift - s.lift) * Math.min(1, 15 * h);
+        const targetLift = s.pointerId !== null ? LIFT : s.hovering ? HOVER_LIFT : 0;
+        s.lift += (targetLift - s.lift) * Math.min(1, 14 * h);
+        const tiltFollow = Math.min(1, 12 * h);
+        s.tiltX += (s.targetTiltX - s.tiltX) * tiltFollow;
+        s.tiltY += (s.targetTiltY - s.tiltY) * tiltFollow;
         dt -= h;
       }
 
       renderFrame(s.angle, s.lift);
+      paintTiltAndGlare(s.tiltX, s.tiltY, s.glareX, s.glareY, s.hovering && s.pointerId === null);
 
+      const expectedLift = s.pointerId !== null ? LIFT : s.hovering ? HOVER_LIFT : 0;
       const settled =
         Math.abs(s.angle - s.target) < 0.1 &&
         Math.abs(s.vel) < 0.2 &&
-        Math.abs(s.lift - (s.pointerId !== null ? LIFT : 0)) < 0.1;
+        Math.abs(s.lift - expectedLift) < 0.1 &&
+        Math.abs(s.tiltX - s.targetTiltX) < 0.05 &&
+        Math.abs(s.tiltY - s.targetTiltY) < 0.05;
 
       if (settled) {
         s.angle = s.target;
         s.vel = 0;
-        s.lift = s.pointerId !== null ? LIFT : 0;
+        s.lift = expectedLift;
+        s.tiltX = s.targetTiltX;
+        s.tiltY = s.targetTiltY;
         renderFrame(s.angle, s.lift);
+        paintTiltAndGlare(s.tiltX, s.tiltY, s.glareX, s.glareY, s.hovering && s.pointerId === null);
         s.animId = 0;
         return;
       }
 
       s.animId = requestAnimationFrame(stepPhysics);
     },
-    [renderFrame]
+    [paintTiltAndGlare, renderFrame]
   );
 
   const wake = useCallback(() => {
@@ -210,9 +253,10 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
   }, []);
 
   useEffect(() => {
+    const currentSim = sim.current;
     return () => {
-      if (sim.current.animId) {
-        cancelAnimationFrame(sim.current.animId);
+      if (currentSim.animId) {
+        cancelAnimationFrame(currentSim.animId);
       }
     };
   }, []);
@@ -257,11 +301,18 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
   const onPointerMove = (e) => {
     const s = sim.current;
     if (s.pointerId !== e.pointerId) {
-      if (s.pointerId === null && rootRef.current) {
+      if (s.pointerId === null && rootRef.current && !s.reduceMotion) {
         const rect = rootRef.current.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-        const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-        setTilt(-ny * TILT, nx * TILT);
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const nx = (px - 0.5) * 2;
+        const ny = (py - 0.5) * 2;
+        s.hovering = true;
+        s.targetTiltX = -ny * TILT;
+        s.targetTiltY = nx * TILT;
+        s.glareX = px * 100;
+        s.glareY = py * 100;
+        wake();
       }
       return;
     }
@@ -295,7 +346,8 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
     const wasDragging = s.dragging;
     s.pointerId = null;
     s.dragging = false;
-    setTilt(0, 0);
+    s.targetTiltX = 0;
+    s.targetTiltY = 0;
 
     if (cancel) {
       s.target = nearestFace(s.angle);
@@ -344,6 +396,7 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
   };
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- flip card is a keyboard-operable composite widget (arrow keys handled by onKeyDown)
     <div
       aria-describedby={hintId}
       aria-label="VeltaZ Executive Digital Pass"
@@ -353,13 +406,26 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
       onLostPointerCapture={(e) => release(e, true)}
       onPointerCancel={(e) => release(e, true)}
       onPointerDown={onPointerDown}
+      onPointerEnter={() => {
+        if (!sim.current.reduceMotion) {
+          sim.current.hovering = true;
+          wake();
+        }
+      }}
       onPointerLeave={() => {
-        if (sim.current.pointerId === null) setTilt(0, 0);
+        const s = sim.current;
+        s.hovering = false;
+        if (s.pointerId === null) {
+          s.targetTiltX = 0;
+          s.targetTiltY = 0;
+          wake();
+        }
       }}
       onPointerMove={onPointerMove}
       onPointerUp={(e) => release(e, false)}
       ref={rootRef}
       role="group"
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- flip card is a keyboard-operable composite widget (arrow keys handled by onKeyDown)
       tabIndex={0}
     >
       {/* Dynamic floor shadow */}
@@ -367,40 +433,54 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
 
       <div className={styles.tilt} ref={tiltRef}>
         <div className={styles.card} ref={cardRef} style={{ transform: initial.card }}>
+          {/* Solid Machined 3D Titanium Core Thickness Slices */}
+          <div aria-hidden="true" className={styles.coreSlice} style={{ transform: "translateZ(-1.5px)" }} />
+          <div aria-hidden="true" className={styles.coreSlice} style={{ transform: "translateZ(0px)" }} />
+          <div aria-hidden="true" className={styles.coreSlice} style={{ transform: "translateZ(1.5px)" }} />
+
           {/* FRONT FACE: APPROVED HORIZONTAL TITANIUM OBSIDIAN EXECUTIVE PASS */}
           <div
             aria-hidden={backVisible || undefined}
-            className={`${styles.face} ${styles.faceFront} ${styles.styleObsidian}`}
+            className={`${styles.face} ${styles.faceFront} ${variantClass}`}
             inert={backVisible ? "" : undefined}
             style={{
-              transform: "rotateY(0deg) translateZ(1px)",
+              transform: "rotateY(0deg) translateZ(3px)",
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
             }}
           >
+            {/* Interactive Pointer Specular Glare */}
+            <div className={styles.glareOverlay} ref={frontGlareRef} aria-hidden="true" />
             {/* Subtle Metallic Chamfer / Bevel Perimeter Rim */}
             <div className={styles.innerFrame} aria-hidden="true" />
 
             {/* Subtle Faded Large VeltaZ Crest Watermark in Card Center */}
             <div className={styles.centerWatermark} aria-hidden="true">
               <img
-                src="/logo/logo-gold.png"
+                src="/logo/logo-white.png"
                 alt=""
+                width={373}
+                height={288}
                 className={styles.centerWatermarkImg}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
 
-            {/* 1. Top Header: Official Gold Logo + VELTAZ Wordmark on Left, Straight WiFi on Right */}
+            {/* 1. Top Header: Official Emblem + VELTAZ Wordmark on Left, Straight WiFi on Right */}
             <div className={styles.frontHeader}>
               <div className={styles.brandGroup}>
                 <div className={styles.brandLogoOrb}>
-                  <img src="/logo/logo-gold.png" alt="VeltaZ Emblem" className={styles.brandLogoImg} />
+                  <img src="/logo/logo-white.png" alt="VeltaZ Emblem" className={styles.brandLogoImg} loading="lazy" decoding="async" />
                 </div>
                 {!wordmarkFailed ? (
                   <img
-                    src="/logo/logo-text.png"
+                    src="/logo/logo-text.webp"
                     alt="VELTAZ"
                     className={styles.brandWordmarkImg}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setWordmarkFailed(true)}
                   />
                 ) : (
@@ -430,7 +510,7 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
             {/* 3. Cardholder Name Block: Positioned directly BELOW the Chip */}
             <div className={styles.cardholderNameBlock}>
               <span className={styles.engravedMicroLabel}>NAME</span>
-              <h3
+              <h3 aria-level={2}
                 className={`${styles.engravedHeroName} ${styles.fontCinzel} ${hasName ? styles.finishLaserWhite : styles.finishPlaceholder}`}
                 style={{ fontSize: nameFontSize }}
                 title={displayName}
@@ -485,14 +565,15 @@ export default function FlickCard({ className = "", clientData = {}, passId = "#
           {/* BACK FACE: HORIZONTAL REAL-WORLD LUXURY CARD BACK WITH QR CODE & DIRECT CONTACTS */}
           <div
             aria-hidden={!backVisible || undefined}
-            className={`${styles.face} ${styles.faceBack} ${styles.styleObsidian}`}
+            className={`${styles.face} ${styles.faceBack} ${variantClass}`}
             inert={!backVisible ? "" : undefined}
             style={{
-              transform: "rotateY(180deg) translateZ(1px)",
+              transform: "rotateY(180deg) translateZ(3px)",
               backfaceVisibility: "hidden",
               WebkitBackfaceVisibility: "hidden",
             }}
           >
+            <div className={styles.glareOverlay} ref={backGlareRef} aria-hidden="true" />
             <div className={styles.innerFrame} aria-hidden="true" />
 
             {/* 1. Full-width Authentic Recessed Magnetic Stripe */}

@@ -1,0 +1,327 @@
+.interactor {
+  display: grid;
+  grid-template-columns: 1.28fr 0.72fr;
+  align-items: center;
+  gap: 36px;
+  width: 100%;
+  padding: 10px 0 0;
+}
+
+.leftMenuCol {
+  position: relative;
+  z-index: 2;
+}
+
+.menuList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menuItem {
+  padding: 16px 20px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.menuItem:hover:not(.menuItemActive) {
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  border-color: var(--border);
+}
+
+.menuItemActive {
+  background: var(--surface);
+  border-color: color-mix(in srgb, #3b82f6 32%, var(--border));
+  box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="light"] .menuItemActive {
+  background: #ffffff;
+  border-color: color-mix(in srgb, #2563eb 28%, #cbd5e1);
+  box-shadow: 0 14px 32px -14px rgba(15, 23, 42, 0.1);
+}
+
+.menuItemHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.menuTriggerBtn {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 18px;
+}
+
+.menuArrowCircle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface2, rgba(255, 255, 255, 0.06));
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  text-decoration: none;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+[data-theme="light"] .menuArrowCircle {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.menuArrowCircle:hover {
+  transform: translate(2px, -2px) scale(1.06);
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.menuNum {
+  font-family: var(--font-mono, monospace);
+  font-size: 20px;
+  font-weight: 800;
+  margin-top: 6px;
+  color: #5b6779;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), color 0.3s ease, opacity 0.3s ease;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .menuNum {
+  color: #9ca3af;
+}
+
+.menuItemActive .menuNum {
+  color: #3b82f6;
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+[data-theme="light"] .menuItemActive .menuNum {
+  color: #2563eb;
+}
+
+.menuTitleBlock {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Strong editorial heading scale dominating the right-side visual frame */
+.menuHeading {
+  font-family: var(--font-head);
+  font-size: clamp(30px, 3.5vw, 48px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  margin: 0;
+  color: #7c8594;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), color 0.35s ease, opacity 0.35s ease, -webkit-text-stroke 0.35s ease;
+  opacity: 0.9;
+}
+
+[data-theme="light"] .menuHeading {
+  color: #5b6779;
+  opacity: 0.88;
+}
+
+.menuItemActive .menuHeading {
+  color: var(--text);
+  -webkit-text-stroke: 0px transparent;
+  opacity: 1;
+  transform: translateX(8px);
+}
+
+[data-theme="light"] .menuItemActive .menuHeading {
+  color: #0f172a;
+}
+
+.menuMetaReveal {
+  margin-top: 12px;
+  padding-left: 46px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.menuTagPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  color: #60a5fa;
+  font-family: var(--font-mono, monospace);
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+[data-theme="light"] .menuTagPill {
+  color: #2563eb;
+  background: rgba(37, 99, 235, 0.08);
+  border-color: rgba(37, 99, 235, 0.24);
+}
+
+.menuSummary {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text2);
+  margin: 0;
+  max-width: 480px;
+}
+
+/* RIGHT SIDE STAGE: CLEAN COMPACT VISUAL PREVIEW */
+.rightStageCol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mobileStageCol {
+  width: 100%;
+  margin-top: 6px;
+  display: flex;
+  justify-content: center;
+}
+
+.stageGlow {
+  position: absolute;
+  width: 108%;
+  height: 108%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.14) 0%, rgba(59, 130, 246, 0.04) 45%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.stageCard {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 340px;
+  padding: 12px;
+  border-radius: 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: 0 22px 54px -18px rgba(0, 0, 0, 0.58);
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease;
+}
+
+[data-theme="light"] .stageCard {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  box-shadow: 0 18px 46px -16px rgba(15, 23, 42, 0.14);
+}
+
+.stageCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(59, 130, 246, 0.42);
+}
+
+.stageVisualBtn {
+  width: 100%;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  display: block;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.stageSvg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 14px;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stageVisualBtn:hover .stageSvg {
+  transform: scale(1.015);
+}
+
+@media (max-width: 960px) {
+  .interactor {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .menuList {
+    gap: 12px;
+  }
+
+  .menuHeading {
+    font-size: clamp(26px, 5.4vw, 38px);
+  }
+
+  .menuMetaReveal {
+    padding-left: 38px;
+  }
+
+  .mobileStageCol .stageCard {
+    max-width: 340px;
+  }
+}
+
+@media (max-width: 640px) {
+  .menuItem {
+    padding: 14px;
+  }
+
+  .menuTriggerBtn {
+    gap: 12px;
+  }
+
+  .menuNum {
+    font-size: 16px;
+    margin-top: 3px;
+  }
+
+  .menuHeading {
+    font-size: clamp(22px, 6vw, 30px);
+  }
+
+  .menuItemActive .menuHeading {
+    transform: translateX(4px);
+  }
+
+  .menuMetaReveal {
+    padding-left: 0;
+    margin-top: 12px;
+    gap: 12px;
+  }
+
+  .mobileStageCol {
+    justify-content: flex-start;
+  }
+
+  .mobileStageCol .stageCard {
+    max-width: 100%;
+    padding: 10px;
+    border-radius: 16px;
+  }
+}

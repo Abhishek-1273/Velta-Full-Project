@@ -1,13 +1,28 @@
 .page {
+  --accent: #2563eb;
+  --accent-hover: #1d4ed8;
+  --accent-light: #60a5fa;
+  --accent-dark: #1e40af;
+  --accent-rgb: 37, 99, 235;
+  position: relative;
   background: var(--bg);
   min-height: 100vh;
+  min-height: 100svh;
   color: var(--text);
   font-family: var(--font-body);
 }
 
+:global([data-theme="dark"]) .page {
+  --accent: #60a5fa;
+  --accent-hover: #3b82f6;
+  --accent-light: #93c5fd;
+  --accent-dark: #1d4ed8;
+  --accent-rgb: 96, 165, 250;
+}
+
 /* ================= HERO SECTION ================= */
 .hero {
-  padding: 110px 0 80px;
+  padding: var(--hero-pt) 0 48px;
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
@@ -42,7 +57,7 @@
 .heroContent {
   position: relative;
   z-index: 1;
-  max-width: 800px;
+  max-width: 940px;
   margin: 0 auto;
   text-align: center;
   display: flex;
@@ -50,88 +65,16 @@
   align-items: center;
 }
 
-/* Type B Hero Eyebrow */
-.heroEyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 14px;
-  border-radius: 9999px;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  background: rgba(212, 175, 55, 0.08);
-  font-family: var(--font-head);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #b58d20;
-  margin-bottom: 16px;
-}
 
-:global([data-theme="dark"]) .heroEyebrow {
-  color: #e6ca65;
-  border-color: rgba(212, 175, 55, 0.5);
-  background: rgba(212, 175, 55, 0.12);
-}
-
-.heroEyebrowDot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #d4af37;
-  box-shadow: 0 0 8px rgba(212, 175, 55, 0.7);
-  flex-shrink: 0;
-}
-
-/* Type A Section Eyebrow (────── [ PILL ] ──────) */
-.sectionEyebrowWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-bottom: 18px;
-}
-
-.sectionEyebrowLine {
-  display: inline-block;
-  width: 32px;
-  height: 1px;
-  background: #c59a3f;
-  opacity: 0.65;
-}
-
-.sectionEyebrowPill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 4px 16px;
-  border-radius: 9999px;
-  border: 1px solid rgba(212, 175, 55, 0.4);
-  background: rgba(212, 175, 55, 0.06);
-  font-family: var(--font-head);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #b58d20;
-}
-
-:global([data-theme="dark"]) .sectionEyebrowPill {
-  color: #e6ca65;
-  border-color: rgba(212, 175, 55, 0.5);
-  background: rgba(212, 175, 55, 0.1);
-}
-
-:global([data-theme="dark"]) .sectionEyebrowLine {
-  background: #d4af37;
-}
 
 .heroTitle {
   font-family: var(--font-head);
-  font-size: clamp(48px, 6vw, 76px);
+  font-size: var(--h1-inner, clamp(32px, 4.3vw, 58px));
   font-weight: 800;
-  letter-spacing: -0.03em;
-  margin: 20px 0;
+  letter-spacing: var(--h1-inner-ls, -0.03em);
+  line-height: var(--h1-inner-lh, 1.22);
+  padding-bottom: 0.14em;
+  margin: 12px 0 0;
   color: var(--text);
   background: linear-gradient(135deg, var(--text) 0%, rgba(255,255,255,0.7) 100%);
   -webkit-background-clip: text;
@@ -140,7 +83,9 @@
 }
 
 .heroSub {
-  font-size: 18px;
+  font-family: var(--font-body);
+  font-size: clamp(15.5px, 1.25vw, 17.5px);
+  font-weight: 450;
   line-height: 1.6;
   color: var(--text2);
   max-width: 620px;
@@ -163,6 +108,7 @@
   font-family: var(--font-head);
   font-size: clamp(28px, 4vw, 40px);
   font-weight: 800;
+  letter-spacing: -0.02em;
   margin: 16px 0;
   color: var(--text);
 }
@@ -183,12 +129,12 @@
 .featureCard {
   background: var(--surface);
   border: 1.5px solid var(--border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-card, 16px);
   padding: 32px;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  transition: all 0.25s ease;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 
 .featureCard:hover {
@@ -237,7 +183,7 @@
 }
 
 .videoShowcaseCard:hover {
-  transform: translateY(-8px);
+  transform: translateY(-4px);
 }
 
 /* Phone Mockup Frame (Samsung S Series Style) */
@@ -291,6 +237,7 @@
   max-width: 265px;
 }
 
+.videoShowcaseDetails h3,
 .videoShowcaseDetails h4 {
   font-family: var(--font-head);
   font-size: 15px;
@@ -324,7 +271,7 @@
   z-index: 20;
   opacity: 0;
   pointer-events: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
@@ -355,11 +302,11 @@
   display: flex;
   align-items: center;
   box-shadow: 0 15px 30px rgba(0, 0, 0, 0.35);
-  z-index: 10000;
+  z-index: var(--z-toast-top);
   opacity: 0;
   transform: translateY(10px);
   pointer-events: none;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
 }
 
 .showToast {
@@ -367,10 +314,6 @@
   transform: translateY(0);
   pointer-events: auto;
   border-color: rgba(22, 163, 74, 0.4);
-}
-
-.page {
-  position: relative;
 }
 
 .backBtn {
@@ -382,13 +325,13 @@
   color: var(--text);
   font-size: 16px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: transform var(--dur-base) var(--ease), box-shadow var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease), background var(--dur-base) var(--ease), color var(--dur-base) var(--ease);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 10px;
   border-radius: 50%;
-  z-index: 90;
+  z-index: var(--z-page-controls);
   box-shadow: var(--shadow);
 }
 
@@ -433,26 +376,26 @@
   }
 }
 
-/* Hero button overrides for Gold Theme */
-.primaryBtnOverride {
-  background: var(--accent) !important;
-  border-color: var(--accent) !important;
-  color: #000000 !important;
+/* Hero button overrides */
+.heroButtons .primaryBtnOverride {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
 }
-.primaryBtnOverride:hover {
-  background: #c59b27 !important;
-  border-color: #c59b27 !important;
-  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.4) !important;
-  transform: translateY(-2px) !important;
+.heroButtons .primaryBtnOverride:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  box-shadow: 0 4px 14px rgba(var(--accent-rgb, 37, 99, 235), 0.4);
+  transform: translateY(-2px);
 }
 
-.outlineBtnOverride {
-  border-color: var(--border) !important;
-  color: var(--text) !important;
+.heroButtons .outlineBtnOverride {
+  border-color: var(--border);
+  color: var(--text);
 }
-.outlineBtnOverride:hover {
-  background: var(--bg3) !important;
-  border-color: var(--accent) !important;
-  color: var(--accent) !important;
-  transform: translateY(-2px) !important;
+.heroButtons .outlineBtnOverride:hover {
+  background: var(--bg3);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-2px);
 }
