@@ -727,6 +727,99 @@
   }
 }
 
+@media (max-width: 640px) {
+  .bentoSuite {
+    padding: 12px;
+    border-radius: 18px;
+    gap: 8px;
+  }
+
+  .suiteTopBar {
+    padding-bottom: 6px;
+  }
+
+  .suiteCategoryBadge,
+  .suiteStatusDot,
+  .heroChecklist,
+  .cardTech,
+  .actionSub {
+    display: none;
+  }
+
+  .suiteName {
+    font-size: 14.5px;
+  }
+
+  .gridBentoStandard,
+  .gridBentoInverted,
+  .gridBentoPipeline {
+    gap: 8px;
+  }
+
+  .cardHeroLeft,
+  .cardHeroRight,
+  .cardHeroWide {
+    padding: 11px 12px;
+  }
+
+  .heroDisplayTitle {
+    font-size: 14.5px;
+    line-height: 1.22;
+  }
+
+  .heroDescText {
+    font-size: 11.2px;
+    line-height: 1.38;
+    margin-top: 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .splitPairCell {
+    gap: 8px;
+  }
+
+  .cardBase.cardStat {
+    padding: 9px 11px;
+  }
+
+  .statNumber {
+    font-size: 16px;
+  }
+
+  .statSubNote {
+    font-size: 9px;
+  }
+
+  .cardBase.cardIconSquare {
+    width: 68px;
+    height: 68px;
+    padding: 4px;
+  }
+
+  .squareIconImg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .cardAction {
+    min-height: 42px;
+    padding: 9px 12px;
+  }
+
+  .actionHeadline {
+    font-size: 12px;
+  }
+
+  .actionCircleBtn {
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .statusIndicator {
     animation: none;

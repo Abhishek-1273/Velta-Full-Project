@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { m as motion } from 'framer-motion'
+import { useMediaQuery } from '../../../hooks/useMediaQuery.js'
 import styles from './phone-carousel.module.css'
 
 // ── 9 FEATURE CARDS PER WHEEL (3 APPS × 3 CARDS WITH TITLE & SUBTITLE) ──
@@ -244,6 +245,7 @@ export default function PhoneCarousel({ images }) {
   const [step, setStep] = useState(0)
   const [isHovered, setIsHovered] = useState(false)
   const [inView, setInView] = useState(true)
+  const isMobileViewport = useMediaQuery('(max-width: 768px)')
   const containerRef = useRef(null)
   const autoRef = useRef(null)
   const activeScrollRef = useRef(null)
@@ -271,9 +273,9 @@ export default function PhoneCarousel({ images }) {
     }
   }, [])
 
-  // Auto-rotate effect controlled by hover + viewport + tab visibility
+  // Auto-rotate effect controlled by desktop viewport + hover + viewport + tab visibility
   useEffect(() => {
-    if (isHovered || !inView) {
+    if (isMobileViewport || isHovered || !inView) {
       clearInterval(autoRef.current)
       return undefined
     }
@@ -282,7 +284,7 @@ export default function PhoneCarousel({ images }) {
       setStep((prev) => prev + 1)
     }, 4000)
     return () => clearInterval(autoRef.current)
-  }, [isHovered, inView])
+  }, [isMobileViewport, isHovered, inView])
 
   const isDraggingRef = useRef(false)
   const startYRef = useRef(0)

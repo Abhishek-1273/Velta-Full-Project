@@ -1654,7 +1654,7 @@
   background: radial-gradient(
     ellipse 64% 58% at 50% 0%,
     rgba(16, 185, 129, 0.09) 0%,
-    rgba(223, 168, 64, 0.03) 48%,
+    rgba(52, 211, 153, 0.03) 48%,
     transparent 74%
   );
   opacity: 0.85;
@@ -1669,7 +1669,7 @@
   background: radial-gradient(
     ellipse 64% 58% at 50% 0%,
     rgba(16, 185, 129, 0.15) 0%,
-    rgba(223, 168, 64, 0.05) 48%,
+    rgba(52, 211, 153, 0.05) 48%,
     transparent 74%
   );
 }
@@ -1686,7 +1686,7 @@
     transparent 292deg,
     rgba(16, 185, 129, 0.32) 318deg,
     #10b981 342deg,
-    var(--gold) 356deg,
+    #34d399 356deg,
     transparent 360deg
   );
 }

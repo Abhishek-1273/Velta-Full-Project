@@ -4,6 +4,7 @@ import { m as motion } from 'framer-motion'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useLenisGsap } from '../../hooks/useLenisGsap.js'
+import { useMediaQuery } from '../../hooks/useMediaQuery.js'
 import { useServiceHeroScroll } from '../../hooks/useServiceHeroScroll.js'
 import {
   FaWhatsapp,
@@ -120,7 +121,7 @@ const BLUEPRINT_NODES = [
     kind: 'trigger',
     kindLabel: 'TRIGGER',
     label: 'Lead Inquiry',
-    detail: 'Forms & Meta lead hooks.',
+    detail: 'Captures website forms & Meta Ads leads in real time.',
     tool: 'Webhook · <5s',
     offsetRow: 'high',
     icon: FaBolt,
@@ -130,7 +131,7 @@ const BLUEPRINT_NODES = [
     kind: 'integration',
     kindLabel: 'INTEGRATION',
     label: 'Sheets Sync',
-    detail: 'Logs clean row safely.',
+    detail: 'Logs formatted contact row, UTM source & lead status.',
     tool: 'Google Sheets',
     offsetRow: 'low',
     icon: FaFileExcel,
@@ -140,7 +141,7 @@ const BLUEPRINT_NODES = [
     kind: 'agent',
     kindLabel: 'AUTO REPLY',
     label: 'WhatsApp Reply',
-    detail: 'Instant reply & price PDF.',
+    detail: 'Sends instant greeting & brochure PDF via Cloud API.',
     tool: 'Cloud API',
     offsetRow: 'high',
     icon: FaWhatsapp,
@@ -150,8 +151,8 @@ const BLUEPRINT_NODES = [
     kind: 'delivery',
     kindLabel: 'DELIVERY',
     label: 'Book Calendar',
-    detail: 'Meet link & drip pause.',
-    tool: 'Calendar',
+    detail: 'Shares Meet slot automatically & pauses follow-up drip.',
+    tool: 'Calendar · Sync',
     offsetRow: 'low',
     icon: FaCalendarCheck,
   },
@@ -198,6 +199,7 @@ const FAQ_ITEMS = [
 
 export default function AutomationSystems() {
   const [activeCardIdx, setActiveCardIdx] = useState(0)
+  const isMobileCap = useMediaQuery('(max-width: 820px)')
   const [bpSelectedIdx, setBpSelectedIdx] = useState(0)
   const [bpDraggingIdx, setBpDraggingIdx] = useState(-1)
   const [bpHasMoved, setBpHasMoved] = useState(false)
@@ -341,8 +343,47 @@ export default function AutomationSystems() {
       }
     })
 
-    mm.add('(max-width: 820px), (prefers-reduced-motion: reduce)', () => {
+    mm.add('(prefers-reduced-motion: reduce)', () => {
       clearInlineTransforms()
+    })
+
+    mm.add('(max-width: 820px) and (prefers-reduced-motion: no-preference)', () => {
+      clearInlineTransforms()
+
+      if (typeof IntersectionObserver === 'undefined') return undefined
+
+      const ratios = new Array(n).fill(0)
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const idx = capCardRefs.current.indexOf(entry.target)
+            if (idx !== -1) ratios[idx] = entry.intersectionRatio
+          })
+
+          let bestIdx = -1
+          let bestRatio = 0.25
+          for (let i = 0; i < n; i += 1) {
+            if (ratios[i] > bestRatio) {
+              bestRatio = ratios[i]
+              bestIdx = i
+            }
+          }
+          if (bestIdx !== -1) {
+            setActiveCardIdx(bestIdx)
+          }
+        },
+        {
+          rootMargin: '-22% 0px -22% 0px',
+          threshold: [0.15, 0.35, 0.55, 0.75, 0.9],
+        },
+      )
+
+      for (let i = 0; i < n; i += 1) {
+        const el = capCardRefs.current[i]
+        if (el) observer.observe(el)
+      }
+
+      return () => observer.disconnect()
     })
 
     return () => mm.revert()
@@ -627,16 +668,28 @@ export default function AutomationSystems() {
                     }}
                     className={styles.gCardSlot}
                   >
-                    {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- card keeps article semantics; click and Enter/Space both activate it */}
-                    <article
+                    <motion.article
                       onClick={() => scrollToCapabilityCard(idx)}
-                      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- card keeps article semantics and is keyboard-activatable
                       tabIndex={0}
                       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); scrollToCapabilityCard(idx) } }}
+                      initial={isMobileCap ? { opacity: 0, y: 26, scale: 0.96 } : false}
+                      whileInView={
+                        isMobileCap
+                          ? { opacity: 1, y: isCenter ? -2 : 0, scale: isCenter ? 1.012 : 1 }
+                          : undefined
+                      }
+                      viewport={isMobileCap ? { once: true, amount: 0.2 } : undefined}
+                      whileTap={isMobileCap ? { scale: 0.985 } : undefined}
+                      transition={
+                        isMobileCap
+                          ? { type: 'spring', stiffness: 320, damping: 24, delay: (idx % 2) * 0.05 }
+                          : undefined
+                      }
                       style={{
                         '--card-rgb': item.tintRgb,
                         '--card-hex': item.accentHex,
                         '--card-hex-dark': item.darkAccentHex,
+                        '--card-idx': idx,
                       }}
                       className={`${styles.gCard} ${isCenter ? styles.gCardActive : ''}`}
                     >
@@ -663,7 +716,7 @@ export default function AutomationSystems() {
                           {item.metric}
                         </span>
                       </div>
-                    </article>
+                    </motion.article>
                   </div>
                 )
               })}

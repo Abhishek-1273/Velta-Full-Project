@@ -501,6 +501,8 @@
       rgba(var(--card-rgb), 0.14) 0%,
       transparent 70%);
   pointer-events: none;
+  animation: glowBreathe 5.2s ease-in-out infinite;
+  animation-delay: calc(var(--card-idx, 0) * -0.8s);
 }
 
 :global([data-theme="dark"]) .gCardRadialGlow {
@@ -555,13 +557,16 @@
 
 .gCardIconHalo {
   position: absolute;
-  width: 72px;
-  height: 72px;
+  width: 74px;
+  height: 74px;
   border-radius: 50%;
-  border: 1px dashed rgba(var(--card-rgb), 0.32);
+  border: 1px dashed rgba(var(--card-rgb), 0.34);
+  animation: haloOrbit 24s linear infinite;
 }
 
 .gCardIconPod {
+  position: relative;
+  z-index: 1;
   width: 50px;
   height: 50px;
   border-radius: 15px;
@@ -573,6 +578,18 @@
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.75),
     0 12px 24px -10px rgba(var(--card-rgb), 0.28);
+  animation: podFloat 4.4s ease-in-out infinite;
+  animation-delay: calc(var(--card-idx, 0) * -0.7s);
+  transition: box-shadow 0.32s ease, border-color 0.32s ease, background-color 0.32s ease;
+}
+
+.gCard:hover .gCardIconPod,
+.gCardActive .gCardIconPod {
+  border-color: rgba(var(--card-rgb), 0.56);
+  background: rgba(var(--card-rgb), 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 16px 30px -8px rgba(var(--card-rgb), 0.38);
 }
 
 :global([data-theme="dark"]) .gCardIconPod {
@@ -634,6 +651,37 @@
   flex-shrink: 0;
 }
 
+@keyframes haloOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes podFloat {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes glowBreathe {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.76;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 1;
+  }
+}
+
 :global([data-theme="dark"]) .gCardMetric {
   background: rgba(255, 255, 255, 0.06);
   border-color: rgba(var(--card-rgb), 0.42);
@@ -670,8 +718,8 @@
 
 .wbCanvas {
   position: relative;
-  min-height: 290px;
-  padding: clamp(28px, 3.6vw, 44px) clamp(20px, 3vw, 34px);
+  min-height: 360px;
+  padding: clamp(36px, 4.4vw, 56px) clamp(20px, 3vw, 34px);
   background-image:
     radial-gradient(rgba(15, 23, 42, 0.14) 1px, transparent 1px),
     radial-gradient(ellipse at 50% 0%, rgba(6, 182, 212, 0.08), transparent 68%);
@@ -1075,7 +1123,7 @@
   pointer-events: none;
   background: radial-gradient(ellipse 64% 58% at 50% 0%,
       rgba(6, 182, 212, 0.09) 0%,
-      rgba(223, 168, 64, 0.03) 48%,
+      rgba(34, 211, 238, 0.03) 48%,
       transparent 74%);
   opacity: 0.85;
   transition: opacity 0.35s ease;
@@ -1088,7 +1136,7 @@
 :global([data-theme="dark"]) .finalCtaGlow {
   background: radial-gradient(ellipse 64% 58% at 50% 0%,
       rgba(6, 182, 212, 0.15) 0%,
-      rgba(223, 168, 64, 0.05) 48%,
+      rgba(34, 211, 238, 0.05) 48%,
       transparent 74%);
 }
 
@@ -1103,7 +1151,7 @@
       transparent 292deg,
       rgba(6, 182, 212, 0.32) 318deg,
       #06b6d4 342deg,
-      var(--gold) 356deg,
+      #22d3ee 356deg,
       transparent 360deg);
 }
 
@@ -1153,15 +1201,19 @@
 /* ================= RESPONSIVE ================= */
 @media (max-width: 900px) {
   .wbCanvas {
-    min-height: auto;
-    padding: 18px 14px;
+    min-height: 600px;
+    padding: 36px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
 
   .wbNodeTrack {
     grid-template-columns: 1fr;
     justify-items: center;
-    gap: 16px;
-    max-width: 140px;
+    gap: 20px;
+    width: 100%;
+    max-width: 196px;
     margin: 0 auto;
   }
 
@@ -1170,65 +1222,59 @@
   }
 
   .wbNode {
-    width: 132px;
-    min-height: 126px;
-    display: flex;
-    flex-direction: column;
-    border-radius: 12px;
+    width: 100%;
+    min-height: 0;
+    height: auto;
+    border-radius: 13px;
   }
 
   .wbNodeHead {
-    padding: 7px 8px 6px;
-    gap: 6px;
+    padding: 8px 10px 6px;
+    gap: 8px;
   }
 
   .wbGlyph {
-    flex: 0 0 20px;
-    height: 20px;
-    border-radius: 6px;
+    flex: 0 0 24px;
+    height: 24px;
+    border-radius: 7px;
   }
 
   .wbGlyph svg {
-    width: 10px;
-    height: 10px;
+    width: 11px;
+    height: 11px;
   }
 
   .wbNodeTitles strong {
-    font-size: 10.5px;
-    white-space: normal;
-    line-height: 1.15;
+    font-size: 11.5px;
+    white-space: nowrap;
+    line-height: 1.2;
   }
 
   .wbNodeTitles small {
-    font-size: 6.5px;
-    letter-spacing: 0.06em;
+    font-size: 7px;
+    letter-spacing: 0.08em;
     margin-top: 1px;
   }
 
   .wbNodeBody {
-    flex: 1 1 auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 5px 8px 7px;
+    padding: 6px 10px 8px;
   }
 
   .wbNodeBody p {
-    font-size: 9px;
-    line-height: 1.28;
-    margin: 0 0 5px;
+    font-size: 10px;
+    line-height: 1.35;
+    margin: 0 0 6px;
   }
 
   .wbNodeBody span {
-    align-self: flex-start;
-    font-size: 6.5px;
-    padding: 1.5px 4.5px;
+    font-size: 7px;
+    padding: 2px 6px;
     border-radius: 4px;
   }
 
   .wbStatus {
-    padding: 8px 12px;
-    font-size: 9px;
+    padding: 9px 12px;
+    font-size: 10px;
     gap: 8px;
   }
 }
@@ -1243,7 +1289,7 @@
   .gCarouselStage {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 16px;
+    gap: 12px;
     height: auto;
     perspective: none;
     transform-style: flat;
@@ -1256,19 +1302,81 @@
 
   .gCard {
     width: 100%;
-    min-height: 290px;
-    border-radius: 20px;
-    padding: 18px;
+    min-height: 0;
+    height: auto;
+    border-radius: 18px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    row-gap: 10px;
+    align-items: start;
+    transition:
+      border-color 0.35s ease,
+      box-shadow 0.35s ease;
+  }
+
+  .gCardTop {
+    grid-column: 1 / -1;
+  }
+
+  .gCardCenterEmblem {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+    width: 52px;
+    height: 52px;
+    padding: 0;
+  }
+
+  .gCardIconHalo {
+    width: 56px;
+    height: 56px;
   }
 
   .gCardIconPod {
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
+    width: 42px;
+    height: 42px;
+    border-radius: 13px;
+  }
+
+  .gCardIconPod svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .gCardRadialGlow {
+    top: 58%;
+    left: 42px;
+    width: 128px;
+    height: 128px;
+  }
+
+  .gCardArtGrid {
+    mask-image: radial-gradient(circle at 42px 58%, #000 18%, transparent 74%);
+  }
+
+  .gCardBottom {
+    grid-column: 2;
+    grid-row: 2;
+    gap: 5px;
   }
 
   .gCardBottom h3 {
-    font-size: 18px;
+    font-size: 16.5px;
+    line-height: 1.2;
+  }
+
+  .gCardDesc {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .gCardMetric {
+    margin-top: 3px;
+    padding: 4px 9px;
+    font-size: 10px;
   }
 }
 
@@ -1348,7 +1456,10 @@
 
   .heroStage,
   .borderBeamLine,
-  .wbEdgePulse {
+  .wbEdgePulse,
+  .gCardIconHalo,
+  .gCardIconPod,
+  .gCardRadialGlow {
     animation: none;
   }
 }

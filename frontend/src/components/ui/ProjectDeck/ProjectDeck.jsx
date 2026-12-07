@@ -287,12 +287,44 @@ export default function ProjectDeck({
     }
 
     let scrollRaf = 0
+    let targetRatio = progress.get()
+    let currentRatio = progress.get()
+
+    const tickMobileScrub = () => {
+      scrollRaf = 0
+      const m = getPinMetrics()
+      if (m) {
+        targetRatio = clamp01((m.stickTop - m.rect.top) / m.maxTravel)
+      }
+      const diff = targetRatio - currentRatio
+      if (reduceMotion || Math.abs(diff) < 0.001) {
+        currentRatio = targetRatio
+      } else {
+        currentRatio += diff * 0.16
+        scrollRaf = requestAnimationFrame(tickMobileScrub)
+      }
+      progress.set(currentRatio)
+      const nearIdx = clamp(Math.round(currentRatio * (count - 1)), 0, count - 1)
+      if (nearIdx !== g.lockedStep) {
+        g.lockedStep = nearIdx
+        setActiveIdx(nearIdx)
+      }
+    }
+
     const syncStepOnScroll = () => {
       scrollRaf = 0
       const m = getPinMetrics()
       if (!m) return
       const now = performance.now()
-      if (now <= g.wheelControlledUntil) return
+      if (now <= g.wheelControlledUntil) {
+        currentRatio = progress.get()
+        return
+      }
+
+      if (window.innerWidth <= 900) {
+        tickMobileScrub()
+        return
+      }
 
       const ratio = clamp01((m.stickTop - m.rect.top) / m.maxTravel)
       const discreteStep = clamp(Math.round(ratio * (count - 1)), 0, count - 1)
@@ -314,7 +346,7 @@ export default function ProjectDeck({
       window.removeEventListener('scroll', handleScroll)
       animCtrlRef.current?.stop()
     }
-  }, [count, getPinMetrics, goToStep, reduceMotion])
+  }, [count, getPinMetrics, goToStep, progress, reduceMotion])
 
   const handleStepSelect = (idx) => {
     const now = performance.now()
@@ -339,7 +371,7 @@ export default function ProjectDeck({
         <section
           ref={deckRef}
           className={styles.deckRunway}
-          style={{ height: `${Math.max(1, count) * (isMobileDeck ? 58 : 90)}svh` }}
+          style={{ height: `${Math.max(1, count) * (isMobileDeck ? 78 : 90)}svh` }}
           aria-label="KIN Property Website Platform Showcase"
         >
           <div ref={stageRef} className={styles.stickyStage}>
