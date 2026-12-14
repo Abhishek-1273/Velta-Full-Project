@@ -191,7 +191,7 @@ export default function PendulumHero({ services = DEFAULT_SERVICES }) {
             <div className={styles.bob}>
               <div className={styles.tile} ref={tileRef}>
                 <img
-                  src="/logo/logo-gold.png"
+                  src="/logo/logo-only.webp?v=3"
                   alt="VeltaZ Emblem"
                   className={styles.tileImg}
                   draggable={false}

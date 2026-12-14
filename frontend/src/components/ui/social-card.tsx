@@ -109,10 +109,10 @@ export const SocialCard = ({
 
       <div className={styles.background} aria-hidden="true" />
 
-      {/* Floating Center Badge with Official VeltaZ Gold Emblem & SOCIALS label */}
+      {/* Floating Center Badge with Official VeltaZ Emblem & SOCIALS label */}
       <div className={styles.logo}>
         <div className={styles.logoOrb}>
-          <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.logoOrbImg} loading="lazy" decoding="async" />
+          <img src="/logo/logo-only.webp?v=3" alt="VeltaZ" className={styles.logoOrbImg} loading="lazy" decoding="async" />
         </div>
         <span className={styles.logoSubtitle}>{subtitle}</span>
       </div>

@@ -124,9 +124,9 @@
 }
 
 :global([data-theme="light"]) .tile {
-  background: #111215;
-  border: 1.5px solid rgba(59, 130, 246, 0.45);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16), 0 0 16px rgba(59, 130, 246, 0.22);
+  background: #ffffff;
+  border: 1.5px solid rgba(37, 99, 235, 0.32);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14), 0 0 18px rgba(59, 130, 246, 0.18);
 }
 
 .tileImg {

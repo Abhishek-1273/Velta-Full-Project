@@ -111,10 +111,16 @@ export default function AdminAuthCard({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
           <div className={styles.brandLeft}>
             <span className={styles.brandOrb}>
-              <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.brandOrbImg} />
+              <img src="/logo/logo-only.webp?v=3" alt="VeltaZ" className={styles.brandOrbImg} />
             </span>
             <div className={styles.brandTextWrap}>
-              <span className={styles.brandTitle}>VELTAZ</span>
+              <img
+                src="/logo/logo-text.png?v=3"
+                alt="VeltaZ"
+                width={108}
+                height={36}
+                className={styles.brandWordmark}
+              />
               <span className={styles.brandSub}>Founder Console</span>
             </div>
           </div>

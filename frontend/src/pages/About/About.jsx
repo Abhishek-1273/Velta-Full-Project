@@ -233,12 +233,12 @@ export default function About() {
             <div className={styles.heroVisualWrap}>
               <div className={styles.heroVisualInner}>
                 <GlassIconReveal
-                  logo="/logo/logo-gold.png"
+                  logo="/logo/logo-only.webp?v=3"
                   label="VeltaZ Logo"
                   look={isDark ? 'dark' : 'light'}
                   background={isDark ? '#050505' : '#ffffff'}
                   plateColor={isDark ? '#0b0d14' : '#ffffff'}
-                  logoColor={isDark ? '#f5d076' : '#c4912b'}
+                  logoColor={isDark ? '#3b82f6' : '#1d4ed8'}
                   originalColors={true}
                   transparent={true}
                   tileSize={240}

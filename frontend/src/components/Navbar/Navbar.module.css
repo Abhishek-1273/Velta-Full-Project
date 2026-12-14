@@ -66,21 +66,21 @@
   box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.1);
 }
 
-/* Circle Logo Orb at Left (Adaptive Theme + Gold Logo) */
+/* Circle Logo Orb at Left (Crisp Adaptive Orb + Royal Blue Emblem) */
 .capsuleLogoOrb {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: #0f172a;
-  border: 1px solid rgba(0, 0, 0, 0.15);
+  background: #ffffff;
+  border: 1px solid rgba(37, 99, 235, 0.24);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.1);
   transition: background 0.3s ease, border-color 0.3s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease;
   overflow: hidden;
-  padding: 6px;
+  padding: 4px;
   text-decoration: none;
 }
 
@@ -688,8 +688,13 @@
   }
 
   .mobileLogoImg {
-    height: 32px;
-    width: 32px;
+    height: 34px;
+    width: 34px;
+    border-radius: 50%;
+    padding: 4px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border: 1px solid rgba(37, 99, 235, 0.24);
     object-fit: contain;
     display: block;
   }

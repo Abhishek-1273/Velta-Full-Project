@@ -78,7 +78,7 @@ export default function WordLoader({ words = DEFAULT_WORDS }) {
     }
 
     // Ensure logo assets preload cleanly behind the curtain
-    const heroImgs = ['/logo/logo.png', '/logo/logo-gold.png']
+    const heroImgs = ['/logo/logo.webp', '/logo/logo-only.webp?v=3']
     const imgPromises = heroImgs.map(
       (url) =>
         new Promise((resolve) => {

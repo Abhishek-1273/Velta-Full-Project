@@ -238,7 +238,7 @@
 .brandGroup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .brandLogoOrb {
@@ -266,8 +266,9 @@
 }
 
 .brandWordmarkImg {
-  height: 32px;
+  height: 46px;
   width: auto;
+  margin-left: -4px;
   object-fit: contain;
   display: block;
   pointer-events: none;
@@ -841,12 +842,13 @@
   }
 
   .brandLogoImg {
-    width: 24px;
-    height: 24px;
+    width: 100%;
+    height: 100%;
   }
 
   .brandWordmarkImg {
-    height: 28px;
+    height: 38px;
+    margin-left: -3px;
   }
 
   .nfcIcon {

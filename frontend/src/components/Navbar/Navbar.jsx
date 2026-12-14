@@ -150,7 +150,7 @@ export default function Navbar() {
         >
           {/* Left: Circular brand logo badge */}
           <Link to="/" className={styles.capsuleLogoOrb} aria-label="VeltaZ Home">
-            <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.orbImg} width={32} height={32} />
+            <img src="/logo/logo-only.webp?v=3" alt="VeltaZ" className={styles.orbImg} width={32} height={32} />
           </Link>
 
           {/* CENTER: DESKTOP NAV LINKS / MOBILE DRAWER */}
@@ -158,7 +158,7 @@ export default function Navbar() {
             {/* MOBILE DRAWER HEADER */}
             <li className={styles.mobileDrawerHeader}>
               <Link to="/" className={styles.mobileLogoLink} onClick={() => setOpen(false)} aria-label="VeltaZ Home">
-                <img src="/logo/logo-gold.png" alt="VeltaZ Emblem" className={styles.mobileLogoImg} />
+                <img src="/logo/logo-only.webp?v=3" alt="VeltaZ Emblem" className={styles.mobileLogoImg} />
               </Link>
               <button
                 type="button"

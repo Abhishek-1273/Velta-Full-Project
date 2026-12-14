@@ -314,10 +314,16 @@ function AdminInner() {
         <div className={styles.brandBlock}>
           <div className={styles.brandLeft}>
             <span className={styles.brandOrb}>
-              <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.brandOrbImg} />
+              <img src="/logo/logo-only.webp?v=3" alt="VeltaZ" className={styles.brandOrbImg} />
             </span>
             <div className={styles.brandTextWrap}>
-              <span className={styles.brandTitle}>VELTAZ</span>
+              <img
+                src="/logo/logo-text.png?v=3"
+                alt="VeltaZ"
+                width={108}
+                height={36}
+                className={styles.brandWordmark}
+              />
               <span className={styles.brandSub}>Founder OS</span>
             </div>
           </div>
@@ -392,10 +398,16 @@ function AdminInner() {
         <div className={styles.mobileBrandBar}>
           <div className={styles.brandLeft}>
             <span className={styles.brandOrb}>
-              <img src="/logo/logo-gold.png" alt="VeltaZ" className={styles.brandOrbImg} />
+              <img src="/logo/logo-only.webp?v=3" alt="VeltaZ" className={styles.brandOrbImg} />
             </span>
             <div className={styles.brandTextWrap}>
-              <span className={styles.brandTitle}>VELTAZ</span>
+              <img
+                src="/logo/logo-text.png?v=3"
+                alt="VeltaZ"
+                width={102}
+                height={34}
+                className={styles.brandWordmark}
+              />
               <span className={styles.brandSub}>
                 <span className={styles.mobileLiveDot} aria-hidden="true" />
                 Founder OS

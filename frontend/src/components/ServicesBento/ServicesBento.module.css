@@ -751,10 +751,37 @@
   }
 
   .gridBentoStandard,
-  .gridBentoInverted,
   .gridBentoPipeline {
     gap: 8px;
   }
+
+  /* stylelint-disable declaration-no-important -- pair Stat + Icon on Row 1 above Hero in inverted layouts once .cardTech hides at <= 640px */
+  .gridBentoInverted {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .gridBentoInverted > .cardStat {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+  }
+
+  .gridBentoInverted > .splitPairCell {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    align-self: center;
+  }
+
+  .gridBentoInverted > .cardHeroRight {
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+  }
+
+  .gridBentoInverted > .cardActionSpan2 {
+    grid-column: 1 / -1 !important;
+    grid-row: 3 !important;
+  }
+  /* stylelint-enable declaration-no-important */
 
   .cardHeroLeft,
   .cardHeroRight,

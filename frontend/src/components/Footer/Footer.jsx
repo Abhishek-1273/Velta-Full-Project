@@ -39,9 +39,9 @@ export default function Footer() {
             <div className={styles.brandCol}>
               <Link to="/" className={styles.brandLockup}>
                 <span className={styles.brandOrb}>
-                  <img src="/logo/logo-gold.png" alt="VeltaZ Emblem" className={styles.brandOrbImg} width={24} height={24} loading="lazy" decoding="async" />
+                  <img src="/logo/logo-only.webp?v=3" alt="VeltaZ Emblem" className={styles.brandOrbImg} width={24} height={24} loading="lazy" decoding="async" />
                 </span>
-                <img src="/logo/logo-text.webp" alt="VeltaZ" className={styles.brandTextLogo} width={144} height={48} loading="lazy" decoding="async" />
+                <img src="/logo/logo-text.png?v=3" alt="VeltaZ" className={styles.brandTextLogo} width={144} height={48} loading="lazy" decoding="async" />
               </Link>
               <p className={styles.brandDesc}>
                 VeltaZ empowers businesses with fast web platforms, native mobile apps, and AI-driven automation built to convert.
@@ -112,7 +112,7 @@ export default function Footer() {
           {/* ── STRADDLING BRAND WORDMARK WATERMARK (Centered Between Legal Texts) ── */}
           <div className={styles.watermark} aria-hidden="true">
             <img
-              src="/logo/logo-text.webp"
+              src="/logo/logo-text.png?v=3"
               alt=""
               width={720}
               height={240}

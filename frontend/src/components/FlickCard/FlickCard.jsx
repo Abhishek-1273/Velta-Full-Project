@@ -476,7 +476,7 @@ export default function FlickCard({
                 </div>
                 {!wordmarkFailed ? (
                   <img
-                    src="/logo/logo-text.webp"
+                    src="/logo/logo-text.png?v=3"
                     alt="VELTAZ"
                     className={styles.brandWordmarkImg}
                     loading="lazy"
